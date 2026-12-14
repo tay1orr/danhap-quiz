@@ -101,6 +101,14 @@
     let lastPub = "";
     let lastHost = "";
     let ready = false;
+    let published = false;
+    let stopped = false;
+    // 큰 화면이 둘 열리면 나중에 연 것이 넘겨받는다(같은 퀴즈를 두 창이 함께 돌리면 엉킨다).
+    const engineId = Math.random().toString(36).slice(2, 10);
+    const yieldTo = () => {
+      stopped = true;
+      stopAll("다른 창에서 큰 화면을 열었어요", "이 창은 멈췄어요. 새로 연 큰 화면 창을 쓰세요.");
+    };
     let toastN = 0;
     let noticeTo = null;
     const lastMine = {};
@@ -123,7 +131,7 @@
       let running = false;
       let dirty = false;
       return async () => {
-        if (!ready) return;
+        if (!ready || stopped) return;
         dirty = true;
         if (running) return;
         running = true;
@@ -154,6 +162,7 @@
               p_host: JSON.parse(hostJson),
               p_mine: pids.length ? mine : null,
             });
+            published = true;
             // 모두의 것이 바뀌면 모두에게, 아니면 바뀐 학생과 리모컨에게만 알린다.
             poke(pubChanged ? { to: "all" } : { to: "some", pids });
           }
@@ -209,6 +218,7 @@
     };
 
     const pump = async () => {
+      if (stopped) return;
       if (busy) return void (again = true);
       busy = true;
       try {
@@ -216,6 +226,7 @@
           again = false;
           const t = await rpc("party_engine_take", { p_secret: secret, p_after: after });
           if (!t) throw new Error("진행 암호가 맞지 않습니다");
+          if (published && t.engine && t.engine !== engineId) return yieldTo();
           let changed = syncPlayers(t.players, t.tries);
           for (const it of t.intents) {
             after = g.netAfter = it.seq;
@@ -359,6 +370,7 @@
         after = g.netAfter = t.intents.length ? t.intents[t.intents.length - 1].seq : 0;
       }
       g.pub.code = info.joinCode;
+      g.netEngine = engineId;
       historyLog = [];
       ready = true;
       window.onPaint = (pub) => {
