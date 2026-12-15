@@ -525,7 +525,7 @@
       audio.play().catch(() => {});
       return true;
     };
-    window.partyClip = (q, stage) => !!(q && q.clip) && playFile(q.clip + "_" + [1, 3, 5][stage], "clip");
+    window.partyClip = (q, stage) => !!(q && q.clip) && playFile(q.clip + "_" + [1, 3, 10][stage], "clip");
     window.partyWin = (q) => {
       if (!(q && q.clip && clips[q.clip + "_c"])) return;
       setTimeout(() => p().phase === "correct" && playFile(q.clip + "_c", "win"), 1100);
@@ -544,10 +544,21 @@
     tools.className = "netTools";
     tools.innerHTML = '<button type="button">음원 폴더 고르기</button><span></span>';
     document.body.appendChild(tools);
+    // 1초 듣기는 음원이 있는 노래만 낸다. 못 받은 노래는 건너뛰고 예비가 앞으로 온다(폴더를 안 골랐으면 그대로).
+    let allMusic = null;
+    const readySongs = () => {
+      allMusic = allMusic || DATA.bank.music;
+      if (!allMusic) return 0;
+      DATA.bank.music = allMusic.map((row) => row.filter((q) => clips[q.clip + "_1"]));
+      return allMusic.flat().length - DATA.bank.music.flat().length;
+    };
     const clipCount = () => {
       const names = Object.keys(clips);
       const songs = new Set(names.map((n) => n.split("_")[0]));
-      tools.querySelector("span").textContent = names.length ? `음원 ${songs.size}곡 준비됨` : "음원 없음 · 음악 문제는 신호음으로 나가요";
+      const skipped = names.length ? readySongs() : 0;
+      tools.querySelector("span").textContent = names.length
+        ? `음원 ${songs.size}곡 준비됨` + (skipped ? ` · 1초 듣기에서 없는 ${skipped}곡은 건너뛰어요` : "")
+        : "음원 없음 · 음악 문제는 신호음으로 나가요";
     };
     clipCount();
     tools.querySelector("button").onclick = () => {
@@ -557,7 +568,7 @@
       inp.webkitdirectory = true;
       inp.onchange = () => {
         for (const f of inp.files) {
-          const m = f.name.match(/^([a-z0-9]+)_(1|3|5|c)\.(mp3|m4a|ogg|wav)$/i);
+          const m = f.name.match(/^([a-z0-9]+)_(1|3|10|c)\.(mp3|m4a|ogg|wav)$/i);
           if (m) clips[m[1] + "_" + m[2]] = URL.createObjectURL(f);
         }
         clipCount();
