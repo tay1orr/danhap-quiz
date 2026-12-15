@@ -249,10 +249,16 @@
           note("메뉴코너");
           return send(leader, "food", pickOne(left), stamp);
         });
+      } else if (ph === "stop") {
+        // 10초 맞히기: 10초 안팎(대개 0.2 ~ 1.5초 차이)에 누른다.
+        for (const b of list) {
+          const wait = 10000 + (Math.random() < 0.5 ? -1 : 1) * rnd(40, 1700);
+          later(Math.max(300, v.zero + wait - Date.now()), () => still() && (note("고르기"), send(b, "stopTime", Date.now() - v.zero)));
+        }
       } else if (ph === "tie") {
         for (const b of list) {
           const t = teamOf(b);
-          if ((v.tied || []).includes(t) && isLeader(b)) later(rnd(8500, 11500), () => still() && (note("동점대결"), send(b, "stopTie")));
+          if ((v.tied || []).includes(t) && isLeader(b)) later(rnd(8500, 11500), () => still() && (note("동점대결"), send(b, "stopTie", Date.now() - v.zero)));
         }
       }
     }
@@ -359,7 +365,7 @@
             dirty = false;
             const { pub, ...host } = g;
             const pubJson = JSON.stringify(pub);
-            const hostJson = JSON.stringify({ ...host, historyCount: historyLog.length });
+            const hostJson = JSON.stringify({ ...host, historyCount: historyLog.length, deck: deckInfo() }); // 다음 문제 · 예비 수는 리모컨에만
             const mine = {};
             for (const u of pub.people || []) {
               const pid = pidOfId[u.id];
@@ -686,6 +692,7 @@
     let myPid = null;
     let boardKey = null; // 성냥 판은 문제마다 새로 시작한다
     let picked = null; // 방금 고른 것(서버가 알려 주기 전까지 내 화면에 먼저 보인다)
+    let stoppedAt = null; // 10초 맞히기에서 방금 누른 장면(두 번 눌러도 처음 것만)
     let lastDrag = 0;
     const stamp = (v) => (v.key || "") + ":" + (v.index ?? "") + ":" + v.phase + ":" + (v.start || 0);
 
@@ -705,6 +712,7 @@
       // 가위바위보는 시간이 남으면 바꿀 수 있어서, 방금 누른 손을 서버 답보다 먼저 보여 준다.
       if (extra && picked && picked.at === stamp(pub) && (me.reply == null || pub.phase === "rps")) me = { ...me, reply: picked.value };
       if (me.reply != null) g.replies[id] = me.reply;
+      if (pub.phase === "stop" && !me.stop && stoppedAt === stamp(pub)) me = { ...me, stop: { pending: true } };
       setHTML("student", renderStudent(pub, me));
     };
 
@@ -759,6 +767,14 @@
         }
         if (name === "vote") {
           picked = { at: stamp(pub), value: +value };
+          redraw();
+        }
+        // 누른 순간을 이 휴대폰에서 잰다(서버까지 가는 시간이 섞이지 않게).
+        if (name === "stopTime" || name === "stopTie") {
+          const here = stamp(pub);
+          if (stoppedAt === here) return;
+          value = Date.now() - (pub.zero || Date.now());
+          stoppedAt = here;
           redraw();
         }
         await send(name, value);
