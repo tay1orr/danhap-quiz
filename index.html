@@ -4,12 +4,12 @@
 <script>
 // 서버 주소와 공개 키는 QR · 진행 링크의 # 뒤로만 받아 이 기기에 적어 둔다. 주소창에서는 지운다.
 (function(){
-  var h=new URLSearchParams(location.hash.slice(1)),q=new URLSearchParams(location.search),view=q.get('view')||'student',cfg=null,t=q.get('t');
+  var h=new URLSearchParams(location.hash.slice(1)),q=new URLSearchParams(location.search),view=q.get('view')||'student',cfg=null,t=q.get('t'),bots=q.get('bots');
   try{cfg=JSON.parse(localStorage.getItem('danhap-cfg')||'null')}catch(e){}
   if(h.get('p')&&h.get('k')&&h.get('r')){cfg={p:h.get('p'),k:h.get('k'),r:h.get('r')};try{localStorage.setItem('danhap-cfg',JSON.stringify(cfg))}catch(e){}}
   if(cfg&&h.get('s')){try{localStorage.setItem('danhap-secret-'+cfg.r,h.get('s'))}catch(e){}}
   if(h.get('c')){try{sessionStorage.setItem('danhap-code',h.get('c'))}catch(e){}}
-  if(location.hash||!q.get('view'))history.replaceState(null,'',location.pathname+'?view='+view+(t?'&t='+t:''));
+  if(location.hash||!q.get('view'))history.replaceState(null,'',location.pathname+'?view='+view+(t?'&t='+t:'')+(bots?'&bots='+bots:''));
   window.PARTY=cfg&&/^[a-z0-9]{20}$/.test(cfg.p||'')?{p:cfg.p,url:'https://'+cfg.p+'.supabase.co',key:cfg.k,room:cfg.r}:null;
 })();
 </script>
@@ -1922,7 +1922,10 @@ mount()
 .netTools.show{opacity:1}
 .netTools button{border:0;border-radius:10px;padding:9px 14px;background:#fff;color:#1d2357;font:inherit;font-weight:800;box-shadow:0 2px 8px #0003;cursor:pointer}
 .netTools span{background:#000a;color:#fff;border-radius:10px;padding:8px 12px}
+.netBots{position:fixed;right:14px;bottom:14px;z-index:9999;display:flex;gap:10px;align-items:center;background:#141a3cd9;color:#fff;border-radius:999px;padding:7px 8px 7px 16px;font:600 15px "Pretendard","Malgun Gothic",sans-serif}
+.netBots.up{right:46px;bottom:330px}
+.netBots button{border:0;border-radius:999px;padding:6px 12px;background:#ffffff2e;color:#fff;font:inherit;font-size:13px;cursor:pointer}
 .netUnlock{position:fixed;top:18px;left:50%;translate:-50% 0;z-index:9999;border:0;border-radius:999px;padding:12px 22px;background:#ffdb36;color:#101c4f;font:800 18px sans-serif;box-shadow:0 4px 14px #0004;cursor:pointer}
 </style>
-<script src="vendor/supabase.js?v=12150901"></script><script src="vendor/qrcode.js?v=12150901"></script><script src="net.js?v=12150901"></script></body>
+<script src="vendor/supabase.js?v=12151044"></script><script src="vendor/qrcode.js?v=12151044"></script><script src="net.js?v=12151044"></script></body>
 </html>

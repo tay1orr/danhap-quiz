@@ -4,6 +4,7 @@
  *   tv       큰 화면. 시안의 진행 코드를 그대로 돌리는 「엔진」이다. 문제 은행은 서버에서 진행 암호로 받는다.
  *   student  학생 휴대폰. 서버에서 받은 것을 그리고, 한 일을 서버에 쌓는다.
  *   host     선생님 리모컨. 서버에서 받은 것을 그리고, 한 일을 서버에 쌓는다.
+ *   (예행용) 큰 화면 주소에 &bots=<방 이름> 을 붙이면 가상 학생이 큰 화면 창 안에서 함께 돈다(그 방일 때만).
  * 서버 주소와 공개 키는 페이지에 없다. QR · 진행 링크의 # 뒤로 받아 이 기기에 적어 둔다(window.PARTY).
  *
  * 시안에서 쓰는 이름(바뀌면 여기를 고친다):
@@ -22,9 +23,20 @@
   const reveal = () => document.body.classList.add("net");
   auto = false;
 
+  // 시안의 화면은 지우지 않고 숨긴 채 위에 덮는다(시안의 크기 감지가 사라진 화면을 찾다 오류를 내지 않게).
+  const cover = (html) => {
+    for (const node of [...document.body.children]) if (!node.dataset.netCover) node.style.display = "none";
+    const box = document.createElement("div");
+    box.dataset.netCover = "1";
+    box.innerHTML = html;
+    document.body.appendChild(box);
+    return box;
+  };
+  let halted = false; // 멈춘 창에서는 가상 학생도 멈춘다
   const stopAll = (title, sub) => {
+    halted = true;
     paint = expire = simulate = function () {};
-    document.body.innerHTML = `<div class="netWait netFull"><h2>${title}</h2><p>${sub}</p></div>`;
+    cover(`<div class="netWait netFull"><h2>${title}</h2><p>${sub}</p></div>`);
     reveal();
   };
   if (!CFG || typeof supabase === "undefined") {
@@ -102,6 +114,205 @@
     document.addEventListener("visibilitychange", () => document.visibilityState === "visible" && on());
   };
   const say = (m) => (typeof notice === "function" ? notice(m) : alert(m));
+
+  /* ───────────────────── 가상 학생(예행용) ───────────────────── */
+  // 기기가 없을 때 예행하려고 쓴다. 예행 링크의 큰 화면(?bots=<방 이름>)에서만 켜진다. 학번 둘은 비워 둔다.
+  // 실제 휴대폰과 같은 길(들어오기 · 한 일 쌓기)로 여러 명을 흉내 낸다. 큰 화면 창 안에서 돌아서
+  // 따로 띄운 창처럼 가려지거나 오래 두어도 브라우저가 느리게 돌리지 않는다.
+  const startBots = (secret, info, want, nudge) => {
+    const rnd = (a, b) => a + Math.random() * (b - a);
+    const pickOne = (list) => list[Math.floor(Math.random() * list.length)];
+    const later = (ms, fn) => setTimeout(() => halted || Promise.resolve(fn()).catch(console.error), ms);
+    const bots = [];
+    const done = { 들어옴: 0, 친구신청: 0, 조장: 0, 벨: 0, 고르기: 0, 메뉴코너: 0, 동점대결: 0 };
+    let pub = null;
+    let scene = "";
+    let paused = false;
+    let spare = [];
+    window.__bots = { bots, done }; // 시험에서 읽는다
+    const chip = document.createElement("div");
+    chip.className = "netBots";
+    chip.onclick = (e) => {
+      if (e.target.tagName !== "BUTTON") return;
+      paused = !paused;
+      if (!paused) scene = ""; // 지금 장면을 다시 보고 할 일을 정한다
+      render();
+      sync();
+    };
+    document.body.appendChild(chip);
+    let shown = "";
+    const render = () => {
+      const joined = bots.filter((b) => b.pid).length;
+      const early = !pub || pub.phase === "lobby";
+      // 첫 장면은 아래쪽이 학생 카드로 차 있어서 띠를 QR 아래 빈 곳으로 올린다.
+      chip.classList.toggle("up", early);
+      // 띠가 flex 라서 글을 span 하나로 묶는다(안 묶으면 낱말 사이가 벌어진다).
+      const html =
+        `<span>가상 학생 <b>${joined}</b>명` +
+        (early && spare.length ? ` · 직접 들어올 학번 <b>${spare.join(" · ")}</b>` : "") +
+        (paused ? " · <b>멈춤</b>" : "") +
+        `</span><button type="button">${paused ? "다시 움직이기" : "잠깐 멈추기"}</button>`;
+      if (html !== shown) chip.innerHTML = shown = html; // 같으면 그대로 둔다(누르는 중에 단추가 바뀌지 않게)
+    };
+    const note = (key) => key && done[key]++;
+    const send = async (b, name, value = "", at) => {
+      if (at !== undefined) value = { __v: value, __at: at };
+      const r = await rpc("party_send", { p_token: b.token, p_name: name, p_value: value });
+      if (r && r.ok) nudge();
+    };
+    const ready = () => bots.filter((b) => b.pid && b.id != null);
+    const teamOf = (b) => pub && pub.people.find((u) => u.id === b.id)?.team;
+    const isLeader = (b) => {
+      const t = teamOf(b);
+      return t != null && pub.leaders && pub.leaders[t] === b.id;
+    };
+    // 마감 전에 끝나도록 기다릴 시간을 줄인다.
+    const within = (lo, hi) => {
+      const left = pub && pub.end ? pub.end - Date.now() - 450 : hi;
+      return Math.max(150, Math.min(rnd(lo, hi), left));
+    };
+
+    function onScene() {
+      const stamp = stampOf(pub);
+      if (!pub || stamp === scene || paused) return;
+      scene = stamp;
+      const still = () => stamp === scene && !paused;
+      const v = pub;
+      const list = ready();
+      const ph = v.phase;
+      if (ph === "friends") {
+        // 여덟에 하나쯤은 둘이 서로, 한 묶음은 셋이 서로 적고, 나머지는 안 적는다.
+        const order = [...list].sort(() => Math.random() - 0.5);
+        const plan = new Map();
+        let i = 0;
+        for (let k = 0; k < Math.round(order.length / 8) && i + 1 < order.length; k++, i += 2) {
+          plan.set(order[i], [order[i + 1].no]);
+          plan.set(order[i + 1], [order[i].no]);
+        }
+        if (i + 2 < order.length) {
+          const [a, b2, c] = order.slice(i, i + 3);
+          plan.set(a, [b2.no, c.no]).set(b2, [a.no, c.no]).set(c, [a.no, b2.no]);
+          i += 3;
+        }
+        for (; i < order.length; i++) plan.set(order[i], []);
+        for (const [b, f] of plan) later(rnd(800, 7000), () => still() && (note("친구신청"), send(b, "sendFriends", [String(f[0] || ""), String(f[1] || "")])));
+      } else if (ph === "leaders") {
+        // 실제 학생(선생님)이 먼저 맡을 수 있게 조금 기다린 뒤, 조장이 없는 조에서 한 명이 맡는다.
+        later(3500, () => {
+          if (!still()) return;
+          for (const t of [0, 1, 2, 3, 4]) {
+            const cand = ready().filter((b) => teamOf(b) === t);
+            if (cand.length)
+              later(rnd(0, 1500), () => {
+                if (!still() || pub.leaders[t] != null) return;
+                note("조장");
+                return send(pickOne(cand), "claimLeader");
+              });
+          }
+        });
+      } else if (ph === "bell") {
+        if (v.first != null) return;
+        const elig = list.filter((b) => {
+          const t = teamOf(b);
+          return t != null && b.id !== v.rest && t !== v.skip && !(v.locks || []).includes(t) && (!v.captainOnly || isLeader(b));
+        });
+        if (!elig.length) return;
+        const sure = pickOne(elig); // 한 명은 꼭 누르고, 나머지는 넷에 하나꼴로 누른다
+        for (const b of elig) {
+          if (b !== sure && Math.random() > 0.25) continue;
+          later(within(b === sure ? 3000 : 1500, b === sure ? 6500 : 7000), () => still() && pub.first == null && (note("벨"), send(b, "buzz")));
+        }
+      } else if (ph === "pick") {
+        const n = (v.options || []).length;
+        if (!n) return;
+        const fav = {};
+        for (const b of list) {
+          const t = teamOf(b);
+          if (t == null || (v.captainOnly && !isLeader(b))) continue;
+          if (fav[t] == null) fav[t] = Math.floor(Math.random() * n);
+          // 이심전심은 조마다 셋 중 둘쯤이 같은 자세를 고른다.
+          const choice = v.pose && Math.random() < 0.65 ? fav[t] : Math.floor(Math.random() * n);
+          later(within(600, 5500), () => still() && (note("고르기"), send(b, "vote", String(choice))));
+        }
+      } else if (ph === "rps") {
+        for (const b of list) later(within(700, 4500), () => still() && (note("고르기"), send(b, "vote", String(Math.floor(Math.random() * 3)))));
+      } else if (["corner", "chicken", "pizza", "bonus"].includes(ph)) {
+        const leader = list.find((b) => teamOf(b) === v.turn && isLeader(b));
+        if (!leader) return;
+        later(rnd(2200, 4200), () => {
+          if (!still()) return;
+          if (ph === "corner") {
+            const left = cards.filter((c) => !(pub.played || []).includes(c.id));
+            if (!left.length) return;
+            note("메뉴코너");
+            return send(leader, "corner", pickOne(left).id, stamp);
+          }
+          const left = DATA[ph].map((_, i) => i).filter((i) => !pub.orders.some((o) => o[ph] === i));
+          if (!left.length) return;
+          note("메뉴코너");
+          return send(leader, "food", pickOne(left), stamp);
+        });
+      } else if (ph === "tie") {
+        for (const b of list) {
+          const t = teamOf(b);
+          if ((v.tied || []).includes(t) && isLeader(b)) later(rnd(8500, 11500), () => still() && (note("동점대결"), send(b, "stopTie")));
+        }
+      }
+    }
+    const sync = () => {
+      if (halted) return;
+      const v = p();
+      if (!v || !v.people) return;
+      pub = v;
+      onScene();
+      render();
+    };
+
+    const boot = async () => {
+      const hp = await rpc("party_host_players", { p_secret: secret });
+      const players = (hp && hp.players) || [];
+      const held = new Set(players.filter((x) => x.held).map((x) => x.no));
+      const names = new Set(players.map((x) => x.nick));
+      const tokenOf = (no) => store("danhap-bot-" + room + "-" + no);
+      // 이미 다른 기기가 잡은 학번은 건너뛴다(큰 화면을 새로 열면 가상 학생은 자기 학번으로 다시 들어온다).
+      const open = info.allowed.filter((no) => !held.has(no) || tokenOf(no));
+      const count = Math.max(0, Math.min(want, open.length - 2));
+      spare = open.slice(count, count + 2);
+      const pool = DATA.names.filter((n) => !names.has(n));
+      open.slice(0, count).forEach((no, i) => {
+        let token = tokenOf(no);
+        if (!token) store("danhap-bot-" + room + "-" + no, (token = crypto.randomUUID() + crypto.randomUUID()));
+        bots.push({ no, token, nick: pool[i] || "가상" + (no % 100), pid: null, id: null });
+      });
+      render();
+      setInterval(sync, 300);
+      for (const b of bots) {
+        if (halted) return;
+        let r = await rpc("party_join", { p_code: info.joinCode, p_no: b.no, p_nick: b.nick, p_token: b.token });
+        if (!r.ok && r.why === "dup") {
+          b.nick = (b.nick + (b.no % 100)).slice(0, 8);
+          r = await rpc("party_join", { p_code: info.joinCode, p_no: b.no, p_nick: b.nick, p_token: b.token });
+        }
+        if (!r.ok) {
+          console.warn("가상 학생이 들어오지 못함", b.no, r.why);
+          continue;
+        }
+        b.pid = r.pid;
+        b.id = g.roster[b.no]; // 큰 화면이 학번마다 정해 둔 번호
+        note("들어옴");
+        nudge();
+        render();
+        await new Promise((ok) => setTimeout(ok, 250));
+      }
+      scene = ""; // 들어오는 사이에 장면이 바뀌었으면 다 들어온 뒤 한꺼번에 따라간다
+      sync();
+      // 접속 중으로 보이게 10초마다 알린다.
+      setInterval(() => {
+        bots.forEach((b, i) => b.pid && later((i * 9000) / Math.max(1, bots.length), () => rpc("party_beat", { p_token: b.token }).catch(() => {})));
+      }, 10000);
+    };
+    boot().catch((e) => console.error("가상 학생을 켜지 못함", e));
+  };
 
   /* ───────────────────────── 큰 화면(엔진) ───────────────────────── */
   if (role === "tv") {
@@ -396,9 +607,19 @@
       };
       ch.on("broadcast", { event: "poke" }, ({ payload }) => payload.to === "engine" && pump()).subscribe();
       setInterval(pump, 900);
+      // 큰 화면 창이 가려지거나 최소화되면 브라우저가 시계를 늦춰 진행이 늦어진다. 리모컨에 알린다.
+      document.addEventListener("visibilitychange", () => {
+        if (!document.hidden || halted) return;
+        toastN++;
+        g.netHostToast = { msg: "큰 화면 창이 가려졌거나 최소화됐어요. 그대로 두면 진행이 늦어질 수 있으니 큰 화면 창을 앞에 두세요.", n: toastN };
+        publish();
+      });
       await pump();
       paint();
       reveal();
+      // 가상 학생은 주소의 bots 가 지금 방 이름과 같을 때만 켠다. 예행 창을 나중에 새로고침했는데
+      // 그사이 이 PC 에서 다른 방(당일 방)을 열어 방이 바뀌었으면 켜지 않는다(실제 방에 들어가 학번을 차지하지 않게).
+      if (new URLSearchParams(location.search).get("bots") === room) startBots(secret, info, 40, () => pump());
     };
     boot().catch((e) => stopAll("서버에 닿지 못했어요", "인터넷 연결을 확인하고 새로고침해 주세요. (" + e.message + ")"));
     return;
