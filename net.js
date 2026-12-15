@@ -47,9 +47,18 @@
 
   // 서버 시계와 이 기기 시계의 차이(이 기기 − 서버). 왕복이 가장 짧았던 표본을 믿고, 30초가 지나면 새 표본으로 바꾼다.
   const clock = { off: null, rtt: Infinity, at: 0 };
+  // 답 없이 매달린 요청이 진행을 막지 않게 시간 제한을 둔다(엔진 8초 · 나머지 6초).
   const rpc = async (fn, args = {}) => {
     const t0 = Date.now();
-    const { data, error } = await sb.rpc(fn, { p_room: room, ...args });
+    const ac = new AbortController();
+    const timer = setTimeout(() => ac.abort(), fn.startsWith("party_engine") ? 8000 : 6000);
+    let res;
+    try {
+      res = await sb.rpc(fn, { p_room: room, ...args }).abortSignal(ac.signal);
+    } finally {
+      clearTimeout(timer);
+    }
+    const { data, error } = res;
     const t1 = Date.now();
     if (error) throw new Error(fn + ": " + error.message);
     if (data && typeof data === "object" && typeof data.now === "number") {
@@ -67,6 +76,8 @@
     return pub;
   };
 
+  // 장면 도장: 단계와 그 단계가 시작된 엔진 시각. 엔진 쪽과 받은 쪽(시계를 옮기기 전 값)이 같다.
+  const stampOf = (v) => (v ? v.phase + ":" + (v.start ?? "") : "");
   const ch = sb.channel("room-" + room, { config: { broadcast: { self: false } } });
   const poke = (payload) => ch.send({ type: "broadcast", event: "poke", payload }).catch(() => {});
 
@@ -232,14 +243,20 @@
             after = g.netAfter = it.seq;
             changed = true;
             try {
+              // 누를 때 보던 장면(at)이 지금 장면과 다르면 두 번 누른 것으로 보고 무시한다.
+              let value = it.value;
+              if (value && typeof value === "object" && !Array.isArray(value) && Object.hasOwn(value, "__at")) {
+                if (value.__at !== stampOf(p())) continue;
+                value = value.__v;
+              }
               if (it.host) {
                 noticeTo = "host";
-                applyHost(it.name, it.value);
+                applyHost(it.name, value);
               } else if (idOfPid[it.pid] != null) {
                 noticeTo = idOfPid[it.pid];
                 // 학생이 한 일은 서버에 닿은 시각으로 처리한다(누른 차례 · 고른 빠르기 · 마감).
                 window.__now = clock.off != null ? it.ms + clock.off : 0;
-                studentAction(it.name, it.value, noticeTo);
+                studentAction(it.name, value, noticeTo);
               }
             } catch (e) {
               console.error("처리하지 못한 일", it.name, e);
@@ -394,6 +411,7 @@
   let pub = null;
   let extra = null;
   let seen = "";
+  let seenStamp = "";
   let lastToast = null;
   let fresh_ = true; // 새로 받았거나 화면 안에서 바뀐 것이 있을 때만 다시 그린다(시안의 시계가 paint 를 자주 부른다)
   let draw = () => {};
@@ -414,6 +432,7 @@
     const now_ = JSON.stringify([{ ...rawPub, offE: 0 }, me]);
     if (now_ === seen) return;
     seen = now_;
+    seenStamp = stampOf(rawPub);
     pub = localize(rawPub);
     extra = me;
     const t = toastOf(me);
@@ -487,6 +506,7 @@
     };
 
     const send = async (name, value) => {
+      if (["food", "corner", "theme"].includes(name)) value = { __v: value, __at: seenStamp };
       const r = await rpc("party_send", { p_token: token, p_name: name, p_value: value });
       if (!r.ok) return say("연결이 끊겼어요. 다시 들어와 주세요.");
       poke({ to: "engine" });
@@ -561,7 +581,7 @@
           demoAction(name, value);
           return redraw();
         }
-        const r = await rpc("party_host_send", { p_secret: secret, p_name: name, p_value: value });
+        const r = await rpc("party_host_send", { p_secret: secret, p_name: name, p_value: { __v: value, __at: seenStamp } });
         if (!r.ok) return say("진행 암호가 맞지 않아요.");
         poke({ to: "engine" });
       } catch (e) {
