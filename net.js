@@ -197,19 +197,11 @@
         for (; i < order.length; i++) plan.set(order[i], []);
         for (const [b, f] of plan) later(rnd(800, 7000), () => still() && (note("친구신청"), send(b, "sendFriends", [String(f[0] || ""), String(f[1] || "")])));
       } else if (ph === "leaders") {
-        // 실제 학생(선생님)이 먼저 맡을 수 있게 조금 기다린 뒤, 조장이 없는 조에서 한 명이 맡는다.
-        later(3500, () => {
-          if (!still()) return;
-          for (const t of [0, 1, 2, 3, 4]) {
-            const cand = ready().filter((b) => teamOf(b) === t);
-            if (cand.length)
-              later(rnd(0, 1500), () => {
-                if (!still() || pub.leaders[t] != null) return;
-                note("조장");
-                return send(pickOne(cand), "claimLeader");
-              });
-          }
-        });
+        // 같은 조 친구 한 명에게 투표한다(나 자신은 안 됨).
+        for (const b of list) {
+          const mates = pub.people.filter((u) => u.team === teamOf(b) && u.id !== b.id && u.online);
+          if (mates.length) later(rnd(1200, 6500), () => still() && pub.leaders[teamOf(b)] == null && (note("조장"), send(b, "voteLeader", pickOne(mates).id)));
+        }
       } else if (ph === "bell") {
         if (v.first != null) return;
         const elig = list.filter((b) => {
@@ -236,7 +228,7 @@
         }
       } else if (ph === "rps") {
         for (const b of list) later(within(700, 4500), () => still() && (note("고르기"), send(b, "vote", String(Math.floor(Math.random() * 3)))));
-      } else if (["corner", "chicken", "pizza", "bonus"].includes(ph)) {
+      } else if (["corner", "era", "chicken", "pizza", "bonus"].includes(ph)) {
         const leader = list.find((b) => teamOf(b) === v.turn && isLeader(b));
         if (!leader) return;
         later(rnd(2200, 4200), () => {
@@ -246,6 +238,10 @@
             if (!left.length) return;
             note("메뉴코너");
             return send(leader, "corner", pickOne(left).id, stamp);
+          }
+          if (ph === "era") {
+            note("메뉴코너");
+            return send(leader, "theme", Math.floor(Math.random() * DATA.themes.length), stamp);
           }
           const left = DATA[ph].map((_, i) => i).filter((i) => !pub.orders.some((o) => o[ph] === i));
           if (!left.length) return;
@@ -450,6 +446,11 @@
           if (!t) throw new Error("진행 암호가 맞지 않습니다");
           if (published && t.engine && t.engine !== engineId) return yieldTo();
           let changed = syncPlayers(t.players, t.tries);
+          // 조장 투표 중에 접속이 바뀌면 투표 수를 다시 세고, 남은 조원이 모두 투표한 조는 정한다.
+          if (changed && p().phase === "leaders" && g.leaderVotes) {
+            countLeaderVotes();
+            for (const t of teams) if (p().leaders[t] == null && active(t).length && active(t).every((u) => has(g.leaderVotes, u.id))) resolveLeader(t);
+          }
           for (const it of t.intents) {
             after = g.netAfter = it.seq;
             changed = true;
@@ -700,7 +701,8 @@
         if (!(id in boards)) boards[id] = extra.board || blankMatch();
         me = { ...me, board: clone(boards[id]) };
       }
-      if (extra && me.reply == null && picked && picked.at === stamp(pub)) me = { ...me, reply: picked.value };
+      // 가위바위보는 시간이 남으면 바꿀 수 있어서, 방금 누른 손을 서버 답보다 먼저 보여 준다.
+      if (extra && picked && picked.at === stamp(pub) && (me.reply == null || pub.phase === "rps")) me = { ...me, reply: picked.value };
       if (me.reply != null) g.replies[id] = me.reply;
       setHTML("student", renderStudent(pub, me));
     };

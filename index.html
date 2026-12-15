@@ -580,6 +580,74 @@ body.zoomed :is(#studentPane,#hostPane).focus{width:100vw;max-width:none;justify
  .phone .studentMain h2{font-size:25px}
 }
 @media(prefers-reduced-motion:reduce){*:not(.creditRoll){animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition:none!important}}
+
+/* ===== 4판(12-15): 조장 투표 · 정답 공개(달리기) · 밸런스 · 노래방 가사 · 코너 일곱 ===== */
+.phone .choices.votes{grid-template-columns:1fr 1fr;gap:10px}
+.phone .choices.votes button{display:flex;align-items:center;justify-content:flex-start;gap:10px;padding:8px 12px;font-size:19px;min-height:66px}
+.phone .choices.votes .face{width:46px;flex:none}
+.phone .choices.votes button span{overflow-wrap:anywhere;text-align:left;line-height:1.25}
+.rpsPick button{font-size:24px}
+.reveal{display:flex;flex-direction:column;align-items:center;gap:34px;width:100%;position:relative;z-index:1}
+.answer{display:grid;justify-items:center;gap:14px;text-align:center}
+.tvBody .answer>small{font-size:46px;font-weight:1000;color:#1d1357;background:#ffe05a;border-radius:99px;padding:5px 46px;letter-spacing:-.02em;animation:pop .4s both}
+.tvBody .answer h1{animation:answerIn .6s .12s both;line-height:1.15;max-width:1640px;text-wrap:balance}
+.tvBody .answer p{font-size:50px}
+.reveal.solo .answer h1{font-size:190px!important}
+.reveal.solo .answer p{font-size:60px}
+@keyframes answerIn{0%{opacity:0;transform:scale(.4) rotate(-4deg)}60%{transform:scale(1.1) rotate(1deg)}100%{opacity:1;transform:none}}
+.race{display:grid;gap:12px;width:93%;animation:focusIn .35s .95s both}
+.lane{display:grid;grid-template-columns:150px 1fr 190px;align-items:center;gap:26px;height:86px}
+.lane .track{position:relative;height:60px;border-radius:99px;background:#15105ab8;border:4px solid #a092ff4d}
+.lane .runner{position:absolute;top:50%;left:calc(4% + var(--to)*.92);translate:-50% -56%;width:112px;animation:run 1.05s 1.35s cubic-bezier(.35,1.25,.45,1) both}
+.lane .runner .mascot{width:112px}
+.lane .plus{position:absolute;left:92%;top:-6px;font-size:52px;font-weight:1000;color:#ffe05a;text-shadow:0 5px 0 #1c1367;white-space:nowrap;animation:pop .45s 2.2s both;-webkit-text-stroke:1px #1c1367}
+.lane>strong{font-size:54px;text-align:right;font-variant-numeric:tabular-nums}
+.lane.gained>strong{color:#ffe05a}
+.lane.gained .track{border-color:var(--team);background:color-mix(in srgb,var(--team) 24%,#15105a)}
+@keyframes run{from{left:calc(4% + var(--from)*.92)}to{left:calc(4% + var(--to)*.92)}}
+.tvBody .balanceQ{font-size:88px}
+.phone .pickList button:has(>small){display:grid;justify-items:start;text-align:left;gap:3px;padding:14px 18px}
+.phone .pickList button:has(>small) b{font-size:23px}
+.balance{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:34px;width:94%}
+.balance section{position:relative;background:#fff;color:var(--navy);border:7px solid var(--navy);border-radius:46px;padding:30px 44px 36px;box-shadow:0 13px var(--navy)}
+.balance section:first-child{background:linear-gradient(160deg,#fff,#ffe8e4)}
+.balance section:last-child{background:linear-gradient(160deg,#fff,#fff3cd)}
+.balance h2{font-size:88px;font-weight:1000;margin-bottom:14px}
+.balance ul{display:grid;gap:10px}
+.balance li{display:flex;align-items:center;justify-content:space-between;font-size:50px;font-weight:850;color:#4b4569;animation:focusIn .3s calc(.4s + var(--d,0s)) both}
+.balance li b{color:#e5484d;border:5px solid currentColor;border-radius:16px;padding:0 16px;font-size:.68em;rotate:-8deg}
+.balance em{font-style:normal;font-weight:1000;font-size:110px;color:#ffe05a;text-shadow:0 9px 0 #1c1367}
+.balance strong{position:absolute;right:34px;top:-46px;background:var(--navy);color:#fff;border-radius:99px;padding:6px 34px;font-size:60px;animation:pop .45s .3s both}
+.balance .chosen{border-color:#ffe05a;box-shadow:0 13px #c99a00,0 0 60px #ffe05a88}
+.balance .chosen strong{background:#ffe05a;color:var(--navy)}
+.karaoke{position:relative;width:1580px;border-radius:56px;padding:62px 80px 58px;background:radial-gradient(circle at 80% 0,#ff5fa266,transparent 45%),linear-gradient(180deg,#0d0a33,#2d1672);border:8px solid #7c66ee;box-shadow:0 15px #151249;display:grid;gap:30px;text-align:center}
+.karaoke .showProp{position:absolute;left:46px;top:-64px;font-size:128px;rotate:-10deg}
+.tvBody .karaoke p{color:#8d85c9;text-shadow:none;font-weight:1000;line-height:1.3;min-height:1.3em}
+.karaoke p.on span{background:linear-gradient(90deg,#ffe05a 50%,#fff 50%) 100% 0/200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:sing 3.4s .4s linear both}
+@keyframes sing{from{background-position:100% 0}to{background-position:0 0}}
+.corners:not(.choices){display:flex;flex-wrap:wrap;justify-content:center;gap:28px;width:98%}
+.corners:not(.choices) section{box-sizing:border-box;width:calc((100% - 84px)/4);min-height:262px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:22px 16px;text-align:center;font-size:43px;font-weight:950;line-height:1.22;background:linear-gradient(145deg,#fff,#eeeeff);color:var(--navy);border:7px solid var(--navy);border-radius:36px;box-shadow:inset 0 -9px #d8dbff,0 11px #1d1556;animation:pop .5s var(--delay,0s) both;position:relative}
+.corners:not(.choices) .showProp{font-size:100px}
+.corners:not(.choices) small{display:block;color:#6a6591;font-size:.62em;margin-top:.15em}
+.corners:not(.choices) .used{background:#1d1850;color:#7d78ab;border-color:#3b3576;box-shadow:none}
+.corners:not(.choices) .used .showProp{filter:grayscale(1);opacity:.28}
+.corners:not(.choices) .used span{text-decoration:line-through;text-decoration-thickness:6px}
+.corners:not(.choices) .used small{color:#7d78ab;text-decoration:none}
+.corners:not(.choices) .used:after{content:'끝!';position:absolute;right:16px;top:14px;rotate:12deg;color:#ff8d8d;border:6px solid currentColor;border-radius:18px;padding:0 16px;font-size:40px;font-weight:1000}
+.phone .choices.corners{grid-template-columns:1fr 1fr;gap:9px}
+.phone .choices.corners button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:98px;padding:8px 6px;font-size:16.5px;line-height:1.3;background:#f1f0ff;border:2px solid #cfcaf7;border-radius:18px}
+.phone .choices.corners .showProp{font-size:38px}
+.phone .choices.corners small{display:block;font-size:12.5px;color:#6a6591}
+.phone .choices.corners button.used:disabled{background:#43476a;border-color:#43476a;color:#a9aed0;text-decoration:line-through;opacity:1}
+.phone .choices.corners button.used .showProp{filter:grayscale(1);opacity:.35}
+.phone .choices.corners button.used small{color:#ffb0b0;text-decoration:none;font-weight:900}
+.phone .pickList button small{display:block;font-size:13px;font-weight:700;opacity:.75;margin-top:2px;line-height:1.35}
+.studentMain .myResult.poseRow{grid-template-columns:repeat(3,1fr);gap:8px}
+.studentMain .myResult.poseRow>div{flex-direction:column;justify-content:center;gap:4px;padding:8px}
+.studentMain .myResult.poseRow .pose{width:100%}
+.myResult .right{background:#dff5e8;border:2px solid #1d9a5b}
+.myResult .miss{background:#fdeaea;border-color:#e5484d}
+.myResult>div b{font-size:14px;color:var(--blue)}
 </style>
 </head>
 <body>
@@ -627,12 +695,13 @@ const DATA={
   rounds:{
     warm:{name:'몸풀기',rule:'밸런스 게임과 벨 연습, 점수 없이 가볍게 시작해요!',count:2},
     taste:{name:'맛 판',rule:'네 코너를 미리 맛봐요. 맞힌 조의 조장이 치킨과 피자를 골라요.',count:4},
-    music:{name:'음악 1초',rule:'짧게 듣고 노래 제목을 맞혀요. 1초에 20점, 3초에 15점, 5초에 10점!',count:4,respond:8},
-    emoji:{name:'이모지 노래',rule:'그림 문자만 보고 노래 제목을 맞혀요.',count:4},
-    brain:{name:'뇌풀기',rule:'성냥을 옮기고 수의 규칙을 찾아요. 풀이가 떠오르면 바로 벨!',count:3,respond:15},
-    draw:{name:'그림 맞히기',rule:'그림에 숨은 낱말을 찾아요. 덜 그린 그림은 20점, 완성하면 10점!',count:4},
-    quiz:{name:'상식',rule:'모두 고르기 세 번, 벨 두 번! 빨리 고른 정답은 최대 10점이에요.',count:5,all:true},
-    pose:{name:'이심전심',rule:'같은 자세를 떠올렸을까요? 상의 없이 3초 안에 한 장을 골라요.',count:4,all:true}
+    music:{name:'1초 듣고 노래 맞추기',short:'1초 음악',way:'시대 고르기',rule:'전주 1초만 듣고 제목을 맞혀요. 1초 20점, 3초 15점, 5초 10점!',count:4,respond:8},
+    lyrics:{name:'가사 보고 노래 맞추기',short:'가사',way:'먼저 누르기',rule:'가사만 보고 제목을 맞혀요. 한 줄에 20점, 두 줄에 10점!',count:4,respond:10},
+    emoji:{name:'이모지 보고 노래 맞추기',short:'이모지',way:'먼저 누르기',rule:'이모지를 이어 읽으면 노래가 보여요. 제목을 맞혀 보세요!',count:4},
+    brain:{name:'뇌풀기',way:'먼저 누르기',rule:'성냥을 옮기고 숫자의 비밀을 찾아요. 풀이가 떠오르면 바로 벨!',count:3,respond:15},
+    draw:{name:'그림 보고 낱말 맞추기',short:'그림',way:'먼저 누르기',rule:'그림을 보고 낱말을 맞혀요. 덜 그린 그림은 20점, 다 그리면 10점!',count:4},
+    quiz:{name:'상식 퀴즈',short:'상식',way:'고르기 + 벨',rule:'모두 고르기 세 번, 벨 두 번! 빨리 맞힐수록 점수가 높아요.',count:5,all:true},
+    pose:{name:'이심전심',way:'모두 고르기',rule:'같은 자세를 떠올렸을까요? 상의 없이 3초 안에 한 장을 골라요.',count:4,all:true}
   }
 };
 // 다음 블록 전체를 서버로 옮길 수 있다. 화면은 문제 은행을 참조하지 않는다.
@@ -642,11 +711,10 @@ const scenes=['들어오기','같이 할 친구','조 공개','몸풀기','맛 �
 const clone=o=>JSON.parse(JSON.stringify(o)), now=()=>window.__now||Date.now(), shuffle=a=>{
   a=a.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]} return a
 };
-const cards=[...DATA.themes.map((name,i)=>({id:'music'+i,k:'music',theme:i,name})),
-  ...corners.slice(1).map(k=>({id:k,k,name:DATA.rounds[k].name}))];
-const cardId=(k,i)=>k==='music'?'music'+i:k;
+const cards=corners.map(k=>({id:k,k,name:DATA.rounds[k].name}));
+const cardId=k=>k;
 const kind=v=>v.source||v.key;
-const titleOf=v=>v.key==='taste'&&v.source?'맛 판 · '+DATA.rounds[v.source].name:v.theme?v.title+' · '+v.theme:v.title;
+const titleOf=v=>v.key==='taste'&&v.source?'맛 판 · '+(DATA.rounds[v.source].short||DATA.rounds[v.source].name):v.theme?v.title+' · '+v.theme:v.title;
 function questionFor(k,index,theme=0){
   const bank=k==='music'?DATA.bank?.music?.[theme]:DATA.bank?.[k],r=DATA.rounds[k];
   if(!bank?.length)return null;
@@ -741,14 +809,22 @@ function crowd(i){
     <path d="M45 56q6 8 12 0" fill="none"/><path d="M21 57h5m49 0h5" stroke="#ff808b"/>
   </g>`,'face')
 }
+// 지금 판에서 성냥이 놓인 자리(옮긴 것까지). 두 개 옮기기 문제는 done 에 먼저 옮긴 것이 쌓인다.
+function litSlots(expr,m){
+  const on=matchSlots(expr).map(s=>s.on);
+  for(const [f,t] of m?.done||[]){on[f]=false;on[t]=true}
+  if(m?.to!=null){on[m.from]=false;on[m.to]=true}
+  return on
+}
 function matchBoard(expr,m,edit=false){
   m=m||blankMatch();
+  const lit=litSlots(expr,m),moved=new Set((m.done||[]).map(x=>x[1]));if(m.to!=null)moved.add(m.to);
   const stick='<path d="M4 0H87" stroke="#f3b665" stroke-width="15" stroke-linecap="round"/><path d="M5 -3H86" stroke="#ffedab" stroke-width="5"/><ellipse cx="82" cy="0" rx="13" ry="10" fill="#ff5449"/><ellipse cx="84" cy="-3" rx="5" ry="2.5" fill="#ffa477"/>';
   const slots=matchSlots(expr);
-  const body=slots.map(({x,y,vertical,on},i)=>{
-    const picked=i===m.from,filled=(on&&(!picked||m.to==null&&!m.drag))||i===m.to;
+  const body=slots.map(({x,y,vertical},i)=>{
+    const on=lit[i],picked=i===m.from&&m.to==null,filled=on&&!(picked&&m.drag);
     const shape=filled?stick:'<path d="M12 0H80" stroke="#90c9ff" stroke-width="7" stroke-linecap="round" stroke-dasharray="8 14" opacity=".6"/>';
-    return `<g transform="translate(${x} ${y}) rotate(${vertical?90:0})" class="${(picked&&filled)||i===m.to?'litStick':''}" ${edit?`data-stick="${i}" role="button" tabindex="0" aria-label="${on?'성냥':'빈칸'} ${i+1}"`:''}>
+    return `<g transform="translate(${x} ${y}) rotate(${vertical?90:0})" class="${(picked&&filled)||(on&&moved.has(i))?'litStick':''}" ${edit?`data-stick="${i}" role="button" tabindex="0" aria-label="${on?'성냥':'빈칸'} ${i+1}"`:''}>
       ${shape}<rect x="4" y="-27" width="84" height="54" rx="20" fill="transparent"/></g>`
   }).join('');
   return `<svg class="matchBoard" viewBox="0 0 732 248" aria-label="성냥개비 식 ${expr}">${body}${m.drag?`<g pointer-events="none" transform="translate(${m.drag.x} ${m.drag.y}) rotate(${slots[m.from].vertical?90:0}) translate(-46 0)">${stick}</g>`:''}</svg>`
@@ -788,8 +864,9 @@ const times={bell:'벨 열림',answer:'답하는 시간',pick:'고르는 시간'
 const labelMode=v=>v.mode==='pick'?'모두 고르기':'먼저 누르기';
 const isMenu=v=>has(kindNames,v.phase);
 const canDirect=v=>!isMenu(v)&&v.mode==='bell'&&['ready','answer','expired','idle','bell','wrong'].includes(v.phase);
-const names={music:'music',emoji:'sparkle',brain:'bolt',draw:'target',quiz:'list',pose:'group'};
+const names={music:'music',lyrics:'music',emoji:'sparkle',brain:'bolt',draw:'target',quiz:'list',pose:'group'};
 function orderedOptions(v,id){
+  if(v.subs)return range(v.options.length); // 밸런스 게임은 큰 화면과 같은 자리로
   // 가능한 순열을 고루 배당한다. 같은 학생과 문항에는 항상 같은 순열이다.
   const remaining=range(v.options.length),result=[];
   const count=[1,1,2,6,24],k=count[remaining.length];
@@ -836,7 +913,7 @@ function fresh(){
     roster,boards:{},replyMs:{},teacherHand:null,records:[],friends:{},replies:{},score:[0,0,0,0,0],prev:teams.slice(),current:null,prevWinner:null,called:null,events:[],spare:{},tiebreak:{},cue:0}
 }
 function self(id){
-  return {id,board:p().match?clone(g.boards[id]||blankMatch()):null,called:g.called===id,reply:g.replies[id],sent:has(g.friends,id),friends:[...(g.friends[id]||[])],offline:offlineUntil>now()&&viewer===id}
+  return {id,board:p().match?clone(g.boards[id]||blankMatch()):null,called:g.called===id,reply:g.replies[id],sent:has(g.friends,id),friends:[...(g.friends[id]||[])],leaderVote:g.leaderVotes?.[id],offline:offlineUntil>now()&&viewer===id}
 }
 function save(){
   try{sessionStorage.setItem(storeKey,JSON.stringify({g,historyLog,viewer,auto,sound,offlineUntil}))}catch{}
@@ -957,7 +1034,27 @@ function closeFriends(){
   formTeams();scene(2);phase('teams',4.6);cue('intro')
 }
 function beginLeaders(){
-  phase('leaders');g.nextBot=now()+1050;cue('intro')
+  const v=p();phase('leaders');g.leaderVotes={};
+  // 혼자인 조는 그 학생이 조장이다.
+  v.leaders=teams.map(t=>group(t).length===1?group(t)[0].id:null);
+  countLeaderVotes();g.nextBot=now()+1050;cue('intro')
+}
+function countLeaderVotes(){
+  p().voted=teams.map(t=>[active(t).filter(u=>has(g.leaderVotes,u.id)).length,active(t).length])
+}
+function voteLeader(id,pick){
+  const v=p(),u=player(id),c=player(pick);
+  if(v.phase!=='leaders'||!u?.online||u.team==null||v.leaders[u.team]!=null||!c?.online||c.team!==u.team||c.id===u.id)return;
+  g.leaderVotes[id]=c.id;countLeaderVotes();cue('join');
+  if(active(u.team).every(x=>has(g.leaderVotes,x.id)))resolveLeader(u.team)
+}
+// 가장 많이 받은 친구가 조장. 같은 표면 그중에서 뽑고, 아무도 투표하지 않은 조는 접속한 조원 중에서 뽑는다.
+function resolveLeader(t){
+  const v=p(),members=group(t);if(v.leaders[t]!=null||!members.length)return;
+  const tally={};for(const u of members){const c=g.leaderVotes?.[u.id];if(c!=null&&player(c)?.team===t)tally[c]=(tally[c]||0)+1}
+  const top=Math.max(0,...Object.values(tally));
+  const pool=top?Object.keys(tally).filter(c=>tally[c]===top).map(Number):(active(t).length?active(t):members).map(u=>u.id);
+  v.leaders[t]=shuffle(pool)[0];cue('ring',t)
 }
 function claimLeader(id,teacher=false){
   const v=p(),u=player(id);if(!u?.online||u.team==null)return;
@@ -983,16 +1080,16 @@ function toggleCaptain(){
 function moveMatch(id,move){
   const v=p(),u=player(id);
   if(!v.match||!eligible(v,u)||!(v.phase==='bell'&&now()<v.end||(['answer','expired'].includes(v.phase)&&v.first===id)))return;
-  const slots=matchSlots(v.match),m=g.boards[id]||blankMatch();
+  const slots=matchSlots(v.match),m=g.boards[id]||blankMatch(),limit=v.moves||1,used=(m.done||[]).length+(m.to!=null?1:0);
   if(move==='reset')g.boards[id]=blankMatch();
+  else if(move==='cancel'){m.from=null;delete m.drag;g.boards[id]=m} // 빈 곳이 아닌 데 놓으면 집은 것만 내려놓는다
   else if(typeof move==='object'&&move&&m.from!=null&&m.to==null){
     if(!Number.isFinite(move.x)||!Number.isFinite(move.y))return;
     m.drag={x:Math.max(0,Math.min(732,move.x)),y:Math.max(0,Math.min(248,move.y))}
   }else{
-    const i=Number(move);if(!Number.isInteger(i)||!slots[i])return;
-    if(m.to!=null)return;
-    if(slots[i].on)m.from=m.from===i?null:i;
-    else if(m.from!=null)m.to=i;
+    const i=Number(move);if(!Number.isInteger(i)||!slots[i]||used>=limit)return;
+    if(litSlots(v.match,m)[i])m.from=m.from===i?null:i;
+    else if(m.from!=null){m.to=i;if(used+1<limit){m.done=[...(m.done||[]),[m.from,i]];m.from=m.to=null}}
     delete m.drag;g.boards[id]=m;cue('move')
   }
   if(v.first===id)v.board=clone(g.boards[id])
@@ -1014,7 +1111,7 @@ function prepare(i=0){
 }
 function openQuestion(){
   const v=p(),q=g.current;if(v.phase!=='ready'||!q)return;
-  Object.assign(v,{question:q.question,art:q.art,pose:q.pose,match:q.match});
+  Object.assign(v,{question:q.question,art:q.art,pose:q.pose,match:q.match,moves:q.match?q.moves||1:undefined});
   cue(v.double?'double':'open');
   if(q.pose)phase('count',1);
   else if(q.mode==='pick')startPick();
@@ -1024,7 +1121,8 @@ function openQuestion(){
 function playClip(){openBell();if(!(window.partyClip&&window.partyClip(g.current,p().stage)))cue('music',p().stage)}
 function openBell(){
   const v=p();v.first=null;delete v.board;v.skip=g.skipTeam;
-  phase('bell',(v.match?35:kind(v)==='brain'?24:12)+(g.extra||0));g.extra=0;
+  if(kind(v)==='lyrics')v.lines=(g.current.lines||[]).slice(0,(v.stage||0)+1); // 공개한 줄만 내놓는다
+  phase('bell',(v.match?v.moves>1?50:35:kind(v)==='brain'?24:12)+(g.extra||0));g.extra=0;
   g.nextBot=now()+(v.match?12500:4700);if(kind(v)!=='music')cue('go')
 }
 function eligible(v,u){
@@ -1043,11 +1141,12 @@ function designate(id){
   buzz(+id,true)
 }
 function basePoints(){
-  const v=p();return !corners.includes(v.key)?0:(kind(v)==='music'?[20,15,10][v.stage]:kind(v)==='draw'?[20,10][v.stage]:10)*(v.double?2:1)
+  const v=p();return !corners.includes(v.key)?0:(kind(v)==='music'?[20,15,10][v.stage]:['draw','lyrics'].includes(kind(v))?[20,10][v.stage]:10)*(v.double?2:1)
 }
 function correct(){
   const v=p(),u=player(v.first);if(!u||!['answer','expired'].includes(v.phase))return;
-  v.gain=basePoints();g.score[u.team]+=v.gain;g.prevWinner=u.id;v.solution=g.current.answer;
+  const scored=corners.includes(v.key);if(scored)v.before=g.score.slice();
+  v.gain=basePoints();g.score[u.team]+=v.gain;g.prevWinner=u.id;v.solution=g.current.answer;if(scored)v.scores=g.score.slice();
   phase('correct');cue('win');window.partyWin&&window.partyWin(g.current)
 }
 function wrong(){
@@ -1057,11 +1156,11 @@ function wrong(){
 function retry(){
   const v=p();v.first=null;delete v.board;
   if(kind(v)==='music'){if(v.stage<2)v.stage++;playClip()}
-  else{if(kind(v)==='draw'&&v.stage<1)v.stage++;openBell()}
+  else{if(['draw','lyrics'].includes(kind(v))&&v.stage<1)v.stage++;openBell()}
 }
 function noBuzz(){
   const v=p();v.skip=null;g.skipTeam=null;
-  if((kind(v)==='music'&&v.stage<2)||(kind(v)==='draw'&&v.stage<1))retry();
+  if((kind(v)==='music'&&v.stage<2)||(['draw','lyrics'].includes(kind(v))&&v.stage<1))retry();
   else phase('idle')
 }
 function hint(){if(g.current?.hint&&p().phase!=='ready'){p().hint=g.current.hint;cue('move')}}
@@ -1077,7 +1176,7 @@ function moreTime(){
   else if(v.phase==='idle')openBell()
 }
 function startPick(anchor=now()){
-  const v=p();v.options=g.current.options.slice();v.limit=v.pose?3:g.current.choose+g.extra;
+  const v=p();v.options=g.current.options.slice();v.subs=g.current.subs||null;v.limit=v.pose?3:g.current.choose+g.extra;
   phase('pick',v.limit);
   v.start=anchor;v.end=anchor+v.limit*1000;
   if(now()>=v.end)return reveal();
@@ -1089,13 +1188,13 @@ function counts(){
 }
 function vote(id,value){
   const v=p(),u=player(id);
-  if(!['pick','rps'].includes(v.phase)||now()>=v.end||!u?.online||has(g.replies,id)||!Number.isInteger(value)||value<0||value>=(v.phase==='rps'?3:v.options.length))return;
+  if(!['pick','rps'].includes(v.phase)||now()>=v.end||!u?.online||(v.phase==='pick'&&has(g.replies,id))||!Number.isInteger(value)||value<0||value>=(v.phase==='rps'?3:v.options.length))return;
   if(v.phase==='pick'&&!participant(v,u))return;
   g.replyMs[id]=Math.max(0,now()-v.start);g.replies[id]=value;counts()
 }
 function reveal(){
   const v=p(),q=g.current;if(v.phase!=='pick')return;
-  const correct=q.correct;v.correct=correct;v.solution=correct!=null?q.answer:'';
+  const correct=q.correct,scored=corners.includes(v.key);v.correct=correct;v.solution=correct!=null?q.answer:'';if(scored)v.before=g.score.slice();
   v.results=teams.map(t=>{
     const people=voters(t),n=people.length,values=q.options.map((_,i)=>people.filter(u=>g.replies[u.id]===i).length);
     const high=correct==null?Math.max(...values):values[correct],full=n>0&&high===n;
@@ -1104,7 +1203,7 @@ function reveal(){
     const gain=(v.key==='warm'||!high?0:correct!=null?average:full?10:high===n-1?7:high*2>=n?5:0)*(v.double?2:1);
     g.score[t]+=gain;
     return {values,n,miss:n-sum(values),full,gain}
-  });
+  });if(scored)v.scores=g.score.slice();
   phase('result');cue('win')
 }
 function followCaptain(t){
@@ -1175,7 +1274,12 @@ function offer(t=p().turn){followTeam(t);phase('corner')}
 function chooseCorner(id,key){
   const v=p(),card=cards.find(c=>c.id===key);
   if(v.phase!=='corner'||!mayChoose(v,player(id))||!card||v.played.includes(key))return;
-  intro(card.k,card.theme)
+  if(card.k==='music'){phase('era');cue('open');return} // 1초 듣기는 시대를 한 번 더 고른다
+  intro(card.k)
+}
+function chooseEra(id,i){
+  const v=p();if(v.phase!=='era'||!mayChoose(v,player(id))||!Number.isInteger(i)||!DATA.themes[i])return;
+  intro('music',i)
 }
 function rankByScore(){
   return teams.slice().sort((a,b)=>g.score[b]-g.score[a]||(g.tiebreak[a]??Infinity)-(g.tiebreak[b]??Infinity)||g.prev.indexOf(a)-g.prev.indexOf(b))
@@ -1189,7 +1293,7 @@ function scoreboard(){
 function endCorner(){
   if(p().key==='warm')intro('taste');
   else if(p().key==='taste')skipTaste();
-  else scoreboard()
+  else{g.prev=rankByScore();startRps()} // 점수는 문제마다 보였으니 코너 끝 점수판 없이 다음 코너로
 }
 function nextProblem(){
   const v=p();
@@ -1243,7 +1347,7 @@ function advance(){
     case'friends':return closeFriends();
     case'teams':phase('seated');break;
     case'seated':return beginLeaders();
-    case'leaders':if(captainsReady(v))return intro('warm');break;
+    case'leaders':if(captainsReady(v))return intro('warm');for(const t of teams)resolveLeader(t);break;
     case'intro':return prepare();
     case'ready':return openQuestion();
     case'correct':case'result':return nextProblem();
@@ -1289,8 +1393,8 @@ function simulate(){
     v.received=Object.keys(g.friends).length;
     if(peers.length)g.nextBot=now()+650
   }else if(v.phase==='leaders'){
-    const u=others.find(x=>v.leaders[x.team]==null&&(x.team!==player(viewer)?.team||!player(viewer)?.online));
-    if(u){claimLeader(u.id);g.nextBot=now()+650}
+    const u=shuffle(others.filter(x=>x.team!=null&&v.leaders[x.team]==null&&!has(g.leaderVotes,x.id)))[0];
+    if(u){const mates=group(u.team).filter(m=>m.id!==u.id&&m.online);if(mates.length)voteLeader(u.id,shuffle(mates)[0].id);g.nextBot=now()+320}
   }else if(v.phase==='bell'){
     const u=shuffle(others.filter(u=>eligible(v,u)))[0];if(u)buzz(u.id)
   }else if(v.phase==='rps'||v.phase==='pick'){
@@ -1354,12 +1458,12 @@ function tvLobby(v){
 const leaderName=(v,t)=>esc(who(v,v.leaders[t])?.name||'');
 function tvMembers(v){
   const leaders=v.phase==='leaders';
-  return `<h1>${leaders?'우리 조를 이끌 조장은?':'우리 조를 소개합니다!'}</h1>
+  return `<h1>${leaders?'우리 조 조장은 누구?':'우리 조를 소개합니다!'}</h1>
   <div class="five memberGrid">${teams.map(t=>`<article style="--team:${color(t)};--delay:${v.phase==='teams'?t*.78:0}s"><header>${teamArt(t)}${t+1}조</header>
-    ${leaders?`<section class="leaderSlot ${v.leaders[t]!=null?'won':''}">${teamArt(t)}<span>${v.leaders[t]!=null?'조장':'신청 대기'}</span><strong>${leaderName(v,t)||'···'}</strong></section>`:
+    ${leaders?`<section class="leaderSlot ${v.leaders[t]!=null?'won':''}">${teamArt(t)}<span>${v.leaders[t]!=null?'조장':v.voted?`투표 ${v.voted[t][0]} / ${v.voted[t][1]}`:'투표 중'}</span><strong>${leaderName(v,t)||'···'}</strong></section>`:
       peopleOf(v,t).map(u=>`<div style="font-size:${u.name.length>4?29:37}px">${crowd(u.id)}${esc(u.name)}</div>`).join('')}
     </article>`).join('')}</div>
-  <p>${leaders?captainsReady(v)?'다섯 조장 모두 준비 완료!':'조마다 한 명이 휴대폰에서 조장 맡기를 눌러요.':'같은 조 친구들과 모여 앉아 주세요.'}</p>`
+  <p>${leaders?captainsReady(v)?'다섯 조장 모두 정해졌어요!':'휴대폰에서 조장으로 뽑고 싶은 친구의 닉네임을 눌러요.':'같은 조 친구들과 모여 앉아 주세요.'}</p>`
 }
 function tvCounts(v){
   return `<div class="five progress">${v.counts.map(([n,total],t)=>`<section>${tag(t)}<b>${n} / ${total}</b><div class="meter"><i style="width:${total?n/total*100:0}%;background:${color(t)}"></i></div></section>`).join('')}</div>`
@@ -1374,22 +1478,45 @@ function tvResults(v){
       <strong>${v.key==='warm'?(n-miss)+'명':'+'+gain+'점'}</strong>`).join('')}
     </div>`
 }
+// 밸런스 게임: 양쪽 카드와 「안 됨」 목록. 공개하면 우리 반이 몇 명씩 골랐는지도.
+function balance(v,res){
+  const n=res?v.options.map((_,i)=>sum(res.map(r=>r.values[i]))):null,top=n?Math.max(...n):0;
+  return `<div class="balance">${v.options.map((o,i)=>`<section class="${n&&n[i]===top?'chosen':''}"><h2>${esc(o)}</h2><ul>${v.subs[i].map((x,j)=>`<li style="--d:${j*.12}s">${esc(x)}<b>안 됨</b></li>`).join('')}</ul>${n?`<strong>${n[i]}명</strong>`:''}</section>`).join('<em>VS</em>')}</div>`
+}
+// 문제마다 정답을 크게 보여 준 뒤, 조마다 캐릭터가 점수만큼 달린다.
+function tvRace(v){
+  const max=Math.max(60,...v.scores)*1.12,at=x=>Math.max(0,x)/max*100;
+  return `<div class="race">${teams.map(t=>{
+    const gain=v.scores[t]-v.before[t];
+    return `<div class="lane ${gain?'gained':''}" style="--team:${color(t)};--from:${at(v.before[t]).toFixed(1)}%;--to:${at(v.scores[t]).toFixed(1)}%">${tag(t)}<div class="track"><i class="runner">${teamArt(t)}${gain?`<b class="plus">+${gain}</b>`:''}</i></div><strong>${v.scores[t]}점</strong></div>`
+  }).join('')}</div>`
+}
+function tvReveal(v){
+  const u=v.first!=null?who(v,v.first):null,race=v.before&&v.scores?tvRace(v):'';
+  const big=v.solution||v.question,size=big.length>18?82:big.length>11?112:big.length>7?138:168;
+  const head=`<small>${v.solution?'정답':'이심전심'}</small><h1 style="font-size:${size}px">${esc(big)}</h1>`;
+  const won=u?`<p>${tag(u.team)} ${esc(u.name)} 님!${v.gain?'':v.key==='taste'?' 메뉴 먼저 고르기!':' 벨 연습 성공!'}</p>`:
+    v.pose?`<p>${v.results.some(r=>r.full)?`${teams.filter(t=>v.results[t].full).map(tag).join(' ')} 모두 통했어요!`:'얼마나 통했을까요?'}</p>`:'';
+  return `<div class="reveal ${race?'':'solo'}"><div class="answer">${head}${won}</div>${race}</div>`
+}
 const wings=(a,b)=>`<div class="sides">${actor(a)}${actor(b)}</div>`;
 const battleLabel=v=>v.captainOnly?'<b class="battle">조장전</b>':'';
 function tvQuestion(v){
   const f=v.phase,u=who(v,v.first),k=kind(v),delay=battleLabel(v)+(v.double?'<strong class="double">점수 ×2</strong>':'');
-  if(f==='intro'||f==='ready')return `${wings(v.captainOnly?5:0,{pose:4,quiz:5,brain:3,draw:1,music:2,emoji:4}[k]||1)}
+  if(f==='intro'||f==='ready')return `${wings(v.captainOnly?5:0,{pose:4,quiz:5,brain:3,draw:1,music:2,lyrics:2,emoji:4}[k]||1)}
     <div class="announce"><div class="badges">${delay}</div><h1>${titleOf(v)}</h1>${f==='intro'?`<p>${v.rule}</p>`:`<p class="number">${v.index+1}번 문제</p>`}</div>`;
-  if(f==='result')return tvResults(v);
-  if(f==='correct')return wings([1,2,3,5,4][u.team],0)+`<div class="spot"></div><div class="win"><p>${tag(u.team)} ${esc(u.name)} · 정답!</p>
-    <h1 style="font-size:${v.solution.length>12?96:128}px">${esc(v.solution)}</h1><strong>${v.gain?'+'+v.gain+'점':v.key==='taste'?'메뉴 선택권 획득!':'연습 성공!'}</strong></div>`;
+  if(f==='result'&&v.subs)return `<h1 class="balanceQ">${esc(v.question)}</h1>${balance(v,v.results)}`;
+  if(f==='result')return tvReveal(v);
+  if(f==='correct')return (v.before?'':wings([1,2,3,5,4][u.team],0))+`<div class="spot"></div>`+tvReveal(v);
   const tip=v.hint?`<div class="hint">힌트　${esc(v.hint)}</div>`:'';
-  const prompt=v.match?`<h2>${esc(v.question)}</h2>${matchBoard(v.match,v.board)}`:
+  const prompt=v.subs&&f==='pick'?`<h1 class="balanceQ">${esc(v.question)}</h1>${balance(v)}`:v.match?`<h2>${esc(v.question)}</h2>${matchBoard(v.match,v.board)}`:
+    k==='lyrics'?`<div class="karaoke">${showProp({id:'lyrics'})}${[0,1].map(i=>{const line=v.lines?.[i];return `<p class="${line?'on':''}" style="font-size:${line&&line.length>19?64:line&&line.length>14?76:88}px">${line?`<span>${esc(line)}</span>`:i?'한 줄 더…':''}</p>`}).join('')}</div>${v.key==='lyrics'?`<p>${v.stage?'두 줄 공개 · 10점':'한 줄 공개 · 20점'}</p>`:''}`:
     k==='draw'?`<div class="drawing"><img src="${drawingURL(v.art,v.stage)}" alt="${v.stage?'다 그린 그림':'덜 그린 그림'}"><b>${v.stage?'완성':'첫 그림'}${v.key==='draw'?v.stage?' · 10점':' · 20점':''}</b></div>`:
     k==='music'?`<div class="wave ${f==='bell'?'playing':''}">${range(19).map(i=>`<i style="--i:${i};height:${[42,62,97,137,95,62][i%6]}px"></i>`).join('')}</div><p>${v.theme||'맛보기'} · ${[1,3,5][v.stage]}초 듣기</p>`:
     `<h1 style="font-size:${k==='emoji'?153:v.question.length>64?71:v.question.length>30?85:v.question.length>12?100:148}px">${esc(v.question)}</h1>`;
   let status='';
   if(f==='count')status='<p>잠시 후, 자세를 골라요!</p>';
+  else if(f==='pick'&&v.subs)status=`<p>${sum(v.counts.map(a=>a[0]))}명이 골랐어요　${timer()}</p>`;
   else if(f==='pick')status=`<p>${v.pose?'마음이 통할까요?':'하나를 골라 주세요'}　${v.pose?'<b class="three" data-time></b>':timer()}</p>${tvCounts(v)}`;
   else if(['answer','expired','wrong'].includes(f))status=`<div class="spot"></div><div class="called ${f}">${teamArt(u.team)}${tag(u.team)} ${esc(u.name)}　${f==='wrong'?'땡! 한 번 쉬어요':f==='expired'?'시간 종료':timer()}</div>`;
   else status=`<p>${f==='idle'?'벨 대기 중':v.captainOnly?'조장만 벨을 눌러요!':'벨을 눌러 주세요!'}　${v.end?timer():''} ${v.skip!=null?`${tag(v.skip)} 한 번 쉬기`:''}</p>`;
@@ -1405,6 +1532,7 @@ function showProp(c){
   const face=(x,y)=>`<g transform="translate(${x} ${y})">${path('M-12 -4v4M12 -4v4M-5 2Q0 9 5 2','none',4)}${dot(-17,3,3,pink,0)}${dot(17,3,3,pink,0)}</g>`;
   let art='';
   switch(c.id){
+    case 'music':
     case 'music0':
       art=path('M11 60V46C11 0 89 0 89 46V60H78V45C78 11 22 11 22 45V60Z',pink)+
         box(6,48,25,38,10,'#c95dff')+box(20,44,14,44,7,cream)+box(69,48,25,38,10,'#c95dff')+box(66,44,14,44,7,cream)+
@@ -1418,6 +1546,9 @@ function showProp(c){
     case 'music3':
       art=box(5,17,90,67,10,'#9375ff')+box(12,24,76,41,6,cream,3)+box(21,32,58,23,11,'#73dfcf',3)+
         dot(33,43,8,cream)+dot(67,43,8,cream)+path('M20 84L26 68H74L80 84Z',gold,3)+dot(34,77,3,outline,0)+dot(66,77,3,outline,0);break;
+    case 'lyrics':
+      art=path('M50 42L58 50L30 88Q23 94 17 88Q11 82 17 75Z',blue)+dot(66,32,23,pink,4)+path('M51 19L81 45M66 9V55M43 32H89','none',3)+path('M44 46L56 58','none',7)+
+        path('M14 44V20L33 15V38',mint,5)+dot(9,45,6,mint)+dot(28,39,6,mint);break;
     case 'emoji':
       art=dot(40,42,34,gold,4)+path('M20 40Q24 27 31 40M48 40Q54 27 59 40')+path('M28 49Q40 53 52 49Q50 64 40 64Q30 64 28 49Z',pink,3)+
         path('M82 78V28L62 33V62',blue,6)+dot(54,64,10,mint)+dot(74,80,10,mint);break;
@@ -1434,15 +1565,17 @@ function showProp(c){
 }
 function cardFace(v,c){
   const used=v.played.includes(c.id);
-  return `${showProp(c)}<span>${c.name}<small>${used?'진행 완료':c.k==='music'?'음악 1초':c.k==='quiz'?'고르기 + 벨':c.k==='pose'?'모두 고르기':'먼저 누르기'}</small></span>`
+  return `${showProp(c)}<span>${c.name}<small>${used?'이미 했어요':DATA.rounds[c.k].way}</small></span>`
 }
-const cardClass=(v,c)=>v.played.includes(c.id)?'used':v.lastAll===!!DATA.rounds[c.k].all?'dimmed':'';
+const cardClass=(v,c)=>v.played.includes(c.id)?'used':'';
+const eraCards=()=>DATA.themes.map((name,i)=>({id:'music'+i,name,i}));
 function tvChoice(v){
   const f=v.phase;
   if(f==='rpsReady'||f==='rps')return `<h1>전원 가위바위보!</h1><p>선생님을 이긴 비율이 가장 높은 조가 코너를 골라요.</p><div class="hands">${hands.map(h=>`<b>${h}</b>`).join('')}</div>${f==='rps'?timer()+tvCounts(v):''}`;
   if(f==='rpsDone')return `<p>선생님의 선택　${hands[v.hand]} ${handNames[v.hand]}</p><h1>${tag(v.turn)} 코너 선택권 획득!</h1>
     <div class="five winRatio">${v.wins.map((w,t)=>`<section>${tag(t)}<strong>${Math.round(100*w/(v.counts[t][1]||1))}%</strong>${w}명 승리</section>`).join('')}</div>${v.drawn?'<p>같은 비율의 조끼리 추첨했어요.</p>':''}`;
-  return `<h1>${tag(v.turn)} 조장의 선택은?</h1><div class="optionGrid nine">${cards.map((c,i)=>`<section style="--delay:${i*.045}s" class="${cardClass(v,c)}">${cardFace(v,c)}</section>`).join('')}</div>`
+  if(f==='era')return `<h1>${tag(v.turn)} 어느 시대 노래?</h1><div class="corners eras">${eraCards().map(c=>`<section style="--delay:${c.i*.06}s">${showProp(c)}<span>${c.name}</span></section>`).join('')}</div>`;
+  return `<h1>${tag(v.turn)} 조장의 선택은?</h1><div class="corners">${cards.map((c,i)=>`<section style="--delay:${i*.045}s" class="${cardClass(v,c)}">${cardFace(v,c)}</section>`).join('')}</div>`
 }
 function tvBoard(v){
   return `<h1>지금까지의 점수</h1><div class="board">${v.rank.map((t,i)=>{
@@ -1499,9 +1632,11 @@ function studentQuestion(v,me,u){
   if(f==='ready')return `<div class="waiting">${v.captainOnly?actor(5):teamArt(u.team)}<h2>${battleLabel(v)}${v.title}</h2><h3>${v.index+1}번 문제 ${v.double?'<b class="double">×2</b>':''}</h3><p>${v.locks?.includes(u.team)?'우리 조는 메뉴를 골라서 쉬어요.':v.captainOnly&&!captain(v,u)?'이번에는 조장만 참여해요.':v.rest===me.id?'지난 정답자는 한 문제 쉬어요.':'선생님이 문제를 열면 시작해요.'}</p></div>`;
   if(f==='correct')return callout(`${tag(who(v,v.first).team)} 정답!`,`${esc(v.solution)}<br><b class="points">${v.gain?'+'+v.gain+'점':v.key==='taste'?'메뉴 선택권 획득!':'연습 성공!'}</b>`,'trophy');
   if(f==='result'){
-    const r=v.results[u.team];return `<h2>${r.full?(v.solution?'우리 조 전원 정답!':'우리 조 전원 일치!'):'우리 조 결과'}</h2>${v.solution?`<h3>정답은 ${esc(v.solution)}</h3>`:''}
-      <div class="myResult">${v.options.map((_,i)=>`<div class="${i===me.reply?'mine':''}">${optionArt(v,i)}<b>${r.values[i]}명</b></div>`).join('')}</div>
-      <p>미응답 ${r.miss}명</p>${v.key!=='warm'?`<strong class="points">+${r.gain}점</strong>`:''}`
+    const r=v.results[u.team],mark=i=>(v.correct===i?'right ':'')+(me.reply===i?'mine ':'')+(v.correct!=null&&me.reply===i&&v.correct!==i?'miss':'');
+    const sides=v.subs?v.options.map((_,i)=>sum(v.results.map(x=>x.values[i]))):null;
+    return `${v.solution?`<p>정답은</p><h2 class="sq">${esc(v.solution)}</h2>`:`<h2>${v.subs?`우리 반은 ${esc(v.options[sides.indexOf(Math.max(...sides))])}!`:r.full?'우리 조 모두 통했어요!':'얼마나 통했을까요?'}</h2>`}
+      <div class="myResult ${v.pose?'poseRow':''}">${v.options.map((o,i)=>`<div class="${mark(i)}">${v.pose?optionArt(v,i):`<span>${esc(o)}</span>`}${i===me.reply?'<b>내 선택</b>':''}</div>`).join('')}</div>
+      ${v.key!=='warm'?`<strong class="points">우리 조 +${r.gain}점</strong>`:''}`
   }
   const question=`<h2 class="sq ${v.question.length>22?'smallQ':''}">${esc(v.question)}</h2>`;
   if(v.locks?.includes(u.team))return callout('우리 조는 쉬는 중','치킨과 피자를 이미 골랐어요.','check');
@@ -1509,21 +1644,21 @@ function studentQuestion(v,me,u){
   if(v.rest===me.id)return callout('한 문제 쉬어요','지난 문제를 맞혔어요! 친구들을 응원해요.','check');
   if(f==='count')return `${question}${actor(4)}<p>잠시 후, 자세를 골라요!</p>`;
   if(f==='pick')return `<div class="pickHeader">${question}${timer()}</div>
-    <div class="pickList ${v.pose?'poses':''}">${orderedOptions(v,me.id).map(i=>btn('vote',optionArt(v,i),chosen?(me.reply===i?'picked':'notPicked'):'',i,chosen)).join('')}</div>
+    <div class="pickList ${v.pose?'poses':''}">${orderedOptions(v,me.id).map(i=>btn('vote',v.subs?`<b>${esc(v.options[i])}</b><small>${v.subs[i].map(x=>esc(x)+' 안 됨').join(' · ')}</small>`:optionArt(v,i),chosen?(me.reply===i?'picked':'notPicked'):'',i,chosen)).join('')}</div>
     <b class="pickedText">${chosen?'선택 완료!':v.pose?'마음이 통할 자세를 골라요!':v.key==='quiz'?'빨리 맞히면 최대 10점!':'마음에 드는 쪽을 골라요.'}</b>`;
   const locked=f!=='bell'||!eligible(v,u);
   const message=v.skip===u.team?'우리 조는 한 번 쉬어요':f==='idle'?'다시 열기를 기다려요':f==='wrong'?'다시 도전해요!':locked?'잠시 기다려요':'지금 눌러요!';
   const presenting=['answer','expired'].includes(f);
   if(v.match&&((presenting&&v.first===me.id)||!locked)){
-    const m=me.board||blankMatch();
+    const m=me.board||blankMatch(),limit=v.moves||1,used=(m.done||[]).length+(m.to!=null?1:0);
     return `<div class="practice"><div class="between"><b>${presenting?'큰 화면에 발표 중':'나만의 연습 판'}</b>${v.end?timer():'판정 대기'}</div>
       <h2>${esc(v.question)}</h2>${matchBoard(v.match,m,true)}
-      <p>${m.to!=null?'성냥 한 개를 옮겼어요.':m.from!=null?'놓을 곳의 점선을 눌러요.':'성냥을 누르고 빈 점선으로 옮겨요.'}</p>
-      ${btn('moveMatch',ic('undo')+' 처음 식으로','secondary','reset',m.from==null)}
+      <p>${used>=limit?limit>1?`성냥 ${limit}개를 다 옮겼어요.`:'성냥 한 개를 옮겼어요.':m.from!=null?'놓을 곳의 점선을 눌러요.':limit>1?`성냥 ${limit}개를 옮겨요(${used}개 옮김).`:'성냥을 누르고 빈 점선으로 옮겨요.'}</p>
+      ${btn('moveMatch',ic('undo')+' 처음 식으로','secondary','reset',m.from==null&&!used)}
       ${presenting?'<h3>풀이를 설명해 주세요!</h3>':btn('buzz','벨 누르기','buzzMatch')}</div>`
   }
   if(presenting)return `${question}${callout(f==='expired'?'시간 종료':v.first===me.id?'소리 내서 답해요!':esc(who(v,v.first).name)+' 님이 먼저!',v.end?timer():'판정을 기다려 주세요.','bolt')}`;
-  return `${kind(v)==='draw'?'<h2>큰 화면의 그림을 봐요.</h2>':question}
+  return `${kind(v)==='draw'?'<h2>큰 화면의 그림을 봐요.</h2>':kind(v)==='lyrics'?'<h2>큰 화면의 가사를 봐요.</h2>':question}
     ${v.end?timer():''}${btn('buzz',`${actor(0)}<span>${locked?'대기':'누르기'}</span>`,'buzzer','',locked)}
     <h3>${message}</h3>`
 }
@@ -1537,10 +1672,11 @@ function studentMenu(v,u){
 function studentChoice(v,me,u){
   const f=v.phase;
   if(f==='rpsReady')return callout('전원 가위바위보','선생님과 겨뤄서 다음 코너를 정해요.','group');
-  if(f==='rps')return `<h2>가위바위보!</h2>${timer()}<div class="choices">${handNames.map((h,i)=>btn('vote',hands[i]+' '+h,me.reply===i?'picked':'',i,me.reply!=null)).join('')}</div><p>${me.reply!=null?'선택 완료!':'선생님을 이겨 보세요.'}</p>`;
+  if(f==='rps')return `<h2>가위바위보!</h2>${timer()}<div class="choices rpsPick">${handNames.map((h,i)=>btn('vote',hands[i]+' '+h,me.reply===i?'picked':'',i)).join('')}</div><p>${me.reply!=null?'시간이 남으면 바꿀 수 있어요.<br>마지막에 고른 손으로 정해져요!':'선생님을 이겨 보세요.'}</p>`;
   if(f==='rpsDone')return callout(`${tag(v.turn)} 선택권 획득!`,'선생님은 '+hands[v.hand]+' '+handNames[v.hand],'trophy');
   if(!mayChoose(v,u))return waitingForLeader(v);
-  return `<h2>다음 코너 고르기</h2><div class="choices nine">${cards.map(c=>btn('corner',cardFace(v,c),cardClass(v,c),c.id,v.played.includes(c.id))).join('')}</div><p>진행한 코너는 다시 고를 수 없어요.</p>`
+  if(f==='era')return `<h2>어느 시대 노래로 할까요?</h2><div class="choices corners">${eraCards().map(c=>btn('theme',showProp(c)+`<span>${c.name}</span>`,'',c.i)).join('')}</div>`;
+  return `<h2>다음 코너 고르기</h2><div class="choices corners">${cards.map(c=>btn('corner',cardFace(v,c),cardClass(v,c),c.id,v.played.includes(c.id))).join('')}</div>`
 }
 function studentMain(v,me,u){
   if(v.scene===0)return studentLobby(v,u);
@@ -1551,10 +1687,11 @@ function studentMain(v,me,u){
     <button class="primary yellow" type="submit">신청하기 ${ic('arrow')}</button></form>`;
   if(v.scene===2&&v.phase!=='leaders')return `<h2>${tag(u.team)} 모여라!</h2><div class="members">${peopleOf(v,u.team).map(x=>`<div>${crowd(x.id)}${esc(x.name)}</div>`).join('')}</div><p>친구들과 자리를 옮겨 주세요.</p>`;
   if(v.phase==='leaders'){
-    const lead=v.leaders[u.team];
-    return `${teamArt(u.team)}<h2>${tag(u.team)} ${lead==null?'조장 정하기':lead===u.id?'내가 조장!':leaderName(v,u.team)+' 조장'}</h2>
-      <p>${lead==null?'한 명이 대표로 눌러 주세요.<br>가장 먼저 누른 친구가 조장이 돼요.':'조장이 메뉴와 코너를 고르고<br>조장전에 나가요.'}</p>
-      ${lead==null?btn('claimLeader','조장 맡기','primary yellow'):''}`
+    const lead=v.leaders[u.team],mine=me.leaderVote;
+    if(lead!=null)return `${teamArt(u.team)}<h2>${tag(u.team)} ${lead===u.id?'내가 조장!':leaderName(v,u.team)+' 조장'}</h2><p>조장이 메뉴와 코너를 고르고<br>조장전에 나가요.</p>`;
+    return `<h2>${tag(u.team)} 조장 투표</h2><p>조장으로 뽑고 싶은 친구를 눌러요.</p>
+      <div class="choices votes">${peopleOf(v,u.team).filter(x=>x.id!==u.id).map(x=>btn('voteLeader',crowd(x.id)+`<span>${esc(x.name)}</span>`,mine===x.id?'picked':'',x.id,!x.online)).join('')}</div>
+      <p>${mine!=null?`<b>${esc(who(v,mine)?.name||'')}</b> 님에게 투표했어요.<br>조장이 정해질 때까지 바꿀 수 있어요.`:`우리 조 ${v.voted?v.voted[u.team][0]+' / '+v.voted[u.team][1]+'명':''} 투표`}</p>`
   }
   if(isMenu(v))return studentMenu(v,u);
   if(v.phase==='menuDone'||v.scene===10){
@@ -1586,7 +1723,7 @@ function quickTools(v,h){
     ['more','time','시간 더',!!h.current?.pose||!['rps','pick','answer','expired','bell','count','ready','idle'].includes(v.phase)],
     ['double','bolt','두 배',!round||['correct','result'].includes(v.phase)],
     ['undo','undo','되돌리기',!h.historyCount],
-    ['manual','target','직접 지정',!canDirect(v)&&!['corner','rpsDone'].includes(v.phase)&&!isMenu(v)]
+    ['manual','target','직접 지정',!canDirect(v)&&!['corner','era','rpsDone'].includes(v.phase)&&!isMenu(v)]
   ].map(([k,icon,label,disabled])=>btn(k,ic(icon)+label,k==='double'&&v.double?'active':'','',disabled)).join('')}</footer>`
 }
 function roster(v,h,select=false){
@@ -1626,11 +1763,11 @@ function hostQuestion(v,h){
   if(['answer','expired'].includes(f))action=`<div class="between"><b>${tag(u.team)} ${esc(u.name)}</b><b>${f==='expired'?'시간 종료':timer()}</b></div><div class="actions">${btn('wrong','오답','danger')}${btn('correct','정답','primary')}</div>`;
   if(['wrong','count'].includes(f))action=`<div class="between"><b>${times[f]}</b>${timer()}</div>`;
   if(f==='pick')action=`<div class="between">응답 ${sum(v.counts.map(a=>a[0]))}명 ${timer()}</div>`+mainButton('지금 공개','reveal');
-  if(f==='correct'||f==='result')action=mainButton(v.key==='taste'?'메뉴 선택 열기':v.index+1<v.count?'다음 문제 준비':v.key==='warm'?'맛 판 시작':'점수 공개');
-  const secondary=['correct','result'].includes(f)?'':`<div class="actions minor">${q.hint?btn('hint','힌트','secondary','',f==='ready'||!!v.hint):''}${['music','draw'].includes(kind(v))&&['bell','idle'].includes(f)?btn('retry',kind(v)==='music'?'다음 구간':'완성 그림','secondary','',v.stage===(kind(v)==='music'?2:1)):''}${btn('pass','넘기기','secondary')}</div>`;
+  if(f==='correct'||f==='result')action=mainButton(v.key==='taste'?'메뉴 선택 열기':v.index+1<v.count?'다음 문제 준비':v.key==='warm'?'맛 판 시작':'다음 코너 정하기');
+  const secondary=['correct','result'].includes(f)?'':`<div class="actions minor">${q.hint?btn('hint','힌트','secondary','',f==='ready'||!!v.hint):''}${['music','draw','lyrics'].includes(kind(v))&&['bell','idle'].includes(f)?btn('retry',{music:'다음 구간',lyrics:'한 줄 더'}[kind(v)]||'완성 그림','secondary','',v.stage===(kind(v)==='music'?2:1)):''}${btn('pass','넘기기','secondary')}</div>`;
   return `<div class="between"><h3>${titleOf(v)} · ${v.index+1}/${v.count}</h3>${v.double?'<b class="double">×2</b>':''}</div>
     <p>${labelMode(v)} · ${info}</p>
-    <article class="questionNote"><b>문제</b><h3>${esc(q.question)}${q.match?' · '+esc(q.match):''}</h3><b>정답</b><h3>${esc(q.answer)} ${q.artist?' · '+esc(q.artist):''}</h3>${q.hint&&!['answer','expired'].includes(f)?`<p>힌트　${esc(q.hint)}</p>`:''}</article>
+    <article class="questionNote"><b>문제</b><h3>${esc(q.question)}${q.match?' · '+esc(q.match):''}</h3>${q.lines?`<p>${q.lines.map(esc).join(' / ')}</p>`:''}<b>정답</b><h3>${esc(q.answer)} ${q.artist?' · '+esc(q.artist):''}</h3>${q.info?`<p>${esc(q.info)}</p>`:''}${q.hint&&!['answer','expired'].includes(f)?`<p>힌트　${esc(q.hint)}</p>`:''}</article>
     ${action}${secondary}`
 }
 function hostMain(v,h){
@@ -1643,16 +1780,16 @@ function hostMain(v,h){
     ${mainButton('친구 신청 시작','advance','',v.people.length<5)}`;
   if(f==='friends')return `<h2>친구 신청 ${v.received} / ${v.people.length}</h2><p>마감하면 서로 선택한 친구들을 함께 묶어 다섯 조로 나눠요.</p>
     ${btn('register','신청 내역 확인','secondary')}${mainButton('마감하고 조 공개')}`;
-  if(f==='leaders')return `<h2>조장 정하기</h2><p>조별로 첫 신청자가 조장이 돼요.</p>
-    <div class="teamBox">${teams.map(t=>`<div>${tag(t)} ${leaderName(v,t)||'신청 대기'}</div>`).join('')}</div>
-    ${btn('leaders','조장 지정 · 변경','secondary')}${mainButton('몸풀기 시작','advance','',!captainsReady(v))}`;
+  if(f==='leaders')return `<h2>조장 투표</h2><p>다 투표한 조는 바로 정해져요. 마감하면 나머지 조도 지금까지 표로 정해요.</p>
+    <div class="teamBox">${teams.map(t=>`<div>${tag(t)} ${v.leaders[t]!=null?`<b>${leaderName(v,t)}</b> 조장`:`투표 ${v.voted?.[t]?.[0]??0} / ${v.voted?.[t]?.[1]??0}`}</div>`).join('')}</div>
+    ${btn('leaders','조장 지정 · 변경','secondary')}${mainButton(captainsReady(v)?'몸풀기 시작':'투표 마감')}`;
   if(v.scene===2)return `<h2>${f==='teams'?'조 공개 중':'자리 이동'}</h2><p>친구들이 조별로 모였는지 확인해 주세요.</p>
     <div class="teamBox">${teams.map(t=>`<div>${tag(t)} ${peopleOf(v,t).length}명</div>`).join('')}</div>
     ${mainButton(f==='teams'?'모두 공개':'자리 이동 완료')}`;
   if(isMenu(v))return `<h2>${tag(v.turn)} ${kindNames[f]} 선택</h2><p>조장 ${leaderName(v,v.turn)} 님이 선택 중이에요.</p>
     <div class="choices hostFood">${DATA[f].map((_,i)=>btn('lockedFood',foodName(v,f,i),v.orders.some(o=>o[f]===i)?'taken':'','',true)).join('')}</div>`;
   if(f==='menuDone')return `<h2>메뉴 확정</h2><p>남은 피자는 시상 때 추가 메뉴로 나가요.</p>${mainButton('다음 코너로')}`;
-  if(v.scene===5)return `<h2>${f==='corner'?'코너 선택':'전원 가위바위보'}</h2>
+  if(v.scene===5)return `<h2>${{corner:'코너 선택',era:'시대 고르기'}[f]||'전원 가위바위보'}</h2>
     ${f==='rpsReady'?`<p>선생님이 낼 손을 미리 골라 주세요.<br>참여가 끝나면 공개돼요.</p>
       <div class="handsHost">${handNames.map((name,i)=>btn('setHand',hands[i]+'<span>'+name+'</span>',h.teacherHand===i?'chosen':'',i)).join('')}</div>
       ${mainButton('가위바위보 시작','advance','',h.teacherHand==null)}`:
@@ -1686,7 +1823,7 @@ function studentAction(name,value,id=solo==='student'?studentId:viewer){
       const a=g.friends[id]||[];draft={f1:a[0],f2:a[1]};delete g.friends[id];p().received=Object.keys(g.friends).length
     },
     ack:()=>{g.called=null},buzz:()=>buzz(id),vote:()=>vote(id,+value),
-    food:()=>takeFood(id,+value),corner:()=>chooseCorner(id,value),claimLeader:()=>claimLeader(id),moveMatch:()=>moveMatch(id,value),
+    food:()=>takeFood(id,+value),corner:()=>chooseCorner(id,value),theme:()=>chooseEra(id,+value),voteLeader:()=>voteLeader(id,+value),moveMatch:()=>moveMatch(id,value),
     stopTie:()=>stopTie(id),reconnect
   };
   if(!has(actions,name))return false;
@@ -1885,7 +2022,7 @@ function bindMatches(){
     const d=drag;drag=null;
     if(!p().match||!d.moved||d.viewer!==viewer)return;
     const i=document.elementFromPoint(e.clientX,e.clientY)?.closest('#student [data-stick]')?.dataset.stick;
-    dispatch('moveMatch',i!=null&&!matchSlots(p().match)[i].on?+i:'reset')
+    dispatch('moveMatch',i!=null&&!litSlots(p().match,self(viewer).board)[i]?+i:'cancel')
   }
   document.addEventListener('pointerup',finishDrag);
   document.addEventListener('pointercancel',finishDrag)
@@ -1927,5 +2064,5 @@ mount()
 .netBots button{border:0;border-radius:999px;padding:6px 12px;background:#ffffff2e;color:#fff;font:inherit;font-size:13px;cursor:pointer}
 .netUnlock{position:fixed;top:18px;left:50%;translate:-50% 0;z-index:9999;border:0;border-radius:999px;padding:12px 22px;background:#ffdb36;color:#101c4f;font:800 18px sans-serif;box-shadow:0 4px 14px #0004;cursor:pointer}
 </style>
-<script src="vendor/supabase.js?v=12151044"></script><script src="vendor/qrcode.js?v=12151044"></script><script src="net.js?v=12151044"></script></body>
+<script src="vendor/supabase.js?v=12151322"></script><script src="vendor/qrcode.js?v=12151322"></script><script src="net.js?v=12151322"></script></body>
 </html>
