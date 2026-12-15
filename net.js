@@ -181,21 +181,15 @@
       const list = ready();
       const ph = v.phase;
       if (ph === "friends") {
-        // 여덟에 하나쯤은 둘이 서로, 한 묶음은 셋이 서로 적고, 나머지는 안 적는다.
+        // 셋에 하나꼴은 둘이 서로, 절반쯤은 아무나 한 명을, 나머지는 「누구든 좋아요」를 낸다.
         const order = [...list].sort(() => Math.random() - 0.5);
-        const plan = new Map();
-        let i = 0;
-        for (let k = 0; k < Math.round(order.length / 8) && i + 1 < order.length; k++, i += 2) {
-          plan.set(order[i], [order[i + 1].no]);
-          plan.set(order[i + 1], [order[i].no]);
-        }
-        if (i + 2 < order.length) {
-          const [a, b2, c] = order.slice(i, i + 3);
-          plan.set(a, [b2.no, c.no]).set(b2, [a.no, c.no]).set(c, [a.no, b2.no]);
-          i += 3;
-        }
-        for (; i < order.length; i++) plan.set(order[i], []);
-        for (const [b, f] of plan) later(rnd(800, 7000), () => still() && (note("친구신청"), send(b, "sendFriends", [String(f[0] || ""), String(f[1] || "")])));
+        order.forEach((b, i) => {
+          const mate = order[i % 2 ? i - 1 : i + 1];
+          const r = i % 2 ? b.luck : (b.luck = Math.random());
+          if (mate && !(i % 2)) mate.luck = b.luck;
+          const f = r < 0.33 && mate ? mate : Math.random() < 0.75 ? pickOne(list.filter((x) => x !== b)) : null;
+          later(rnd(800, 7000), () => still() && (note("친구신청"), send(b, "sendFriends", f ? [String(f.no)] : [])));
+        });
       } else if (ph === "leaders") {
         // 같은 조 친구 한 명에게 투표한다(나 자신은 안 됨).
         for (const b of list) {
@@ -352,6 +346,16 @@
     // 마감 직전에 서버에 닿은 누르기 · 고르기를 받으려고, 엔진만 마감을 조금 늦게 처리한다(보이는 마감은 그대로).
     window.partyGrace = (phase) => (["pick", "rps", "bell", "tie"].includes(phase) ? 700 : 0);
 
+    // 조 뽑기 직전 화면의 번호 · 이름 판. 명단은 진행 링크의 # 뒤로만 받아 이 창(sessionStorage)에만 둔다.
+    window.partyNames = () => {
+      try {
+        const raw = sessionStorage.getItem("danhap-names");
+        return raw ? JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(raw.replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0)))) : null;
+      } catch {
+        return null;
+      }
+    };
+
     const publish = (() => {
       let running = false;
       let dirty = false;
@@ -484,6 +488,7 @@
               window.__now = 0;
             }
           }
+          if (changed && p().phase === "friends") wishNums(); // 늦게 들어온 학생의 번호도 고를 수 있게
           if (changed) paint();
         } while (again);
       } catch (e) {
@@ -572,6 +577,13 @@
           if (m) clips[m[1] + "_" + m[2]] = URL.createObjectURL(f);
         }
         clipCount();
+        // 첫 노래가 늦게 나오지 않게, 조각 하나를 소리 없이 잠깐 돌려 둔다.
+        const one = Object.values(clips)[0];
+        if (one) {
+          const warm = new Audio(one);
+          warm.muted = true;
+          warm.play().then(() => setTimeout(() => warm.pause(), 300)).catch(() => {});
+        }
       };
       inp.click();
     };
@@ -766,6 +778,9 @@
           return pull(true);
         }
         if (!extra) return;
+        // 친구 고르기: 번호는 제출할 때까지 이 휴대폰에만 둔다.
+        if (name === "pickFriend") return void ((draft.f1 = String(value)), redraw());
+        if (name === "sendFriends" && !Array.isArray(value)) value = value === "any" ? [] : [draft.f1];
         if (name === "moveMatch") {
           // 내 화면에서는 바로 움직인다. 끄는 동안의 자리는 내가 발표자일 때만 보낸다.
           moveMatch(viewer, value);
