@@ -234,14 +234,15 @@
         later(rnd(2200, 4200), () => {
           if (!still()) return;
           if (ph === "corner") {
-            const left = cards.filter((c) => !(pub.played || []).includes(c.id));
+            const left = cards.filter((c) => !usedCard(pub, c));
             if (!left.length) return;
             note("메뉴코너");
             return send(leader, "corner", pickOne(left).id, stamp);
           }
           if (ph === "era") {
             note("메뉴코너");
-            return send(leader, "theme", Math.floor(Math.random() * DATA.themes.length), stamp);
+            const eras = DATA.themes.map((_, i) => i).filter((i) => !(pub.played || []).includes("music" + i));
+            return eras.length ? send(leader, "theme", pickOne(eras), stamp) : undefined;
           }
           const left = DATA[ph].map((_, i) => i).filter((i) => !pub.orders.some((o) => o[ph] === i));
           if (!left.length) return;

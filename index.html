@@ -712,7 +712,9 @@ const clone=o=>JSON.parse(JSON.stringify(o)), now=()=>window.__now||Date.now(), 
   a=a.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]} return a
 };
 const cards=corners.map(k=>({id:k,k,name:DATA.rounds[k].name}));
-const cardId=k=>k;
+// 1초 듣기는 시대마다 한 번씩(선생님 12-15 「시대를 바꿔서 여러 번」). 네 시대를 다 하면 카드가 잠긴다.
+const cardId=(k,i)=>k==='music'?'music'+i:k;
+const usedCard=(v,c)=>c.k==='music'?DATA.themes.every((_,i)=>v.played.includes('music'+i)):v.played.includes(c.id);
 const kind=v=>v.source||v.key;
 const titleOf=v=>v.key==='taste'&&v.source?'맛 판 · '+(DATA.rounds[v.source].short||DATA.rounds[v.source].name):v.theme?v.title+' · '+v.theme:v.title;
 function questionFor(k,index,theme=0){
@@ -887,7 +889,7 @@ const captain=(v,u)=>!!u&&u.team!=null&&v.leaders[u.team]===u.id;
 const captainsReady=v=>teams.every(t=>v.leaders[t]!=null);
 const mayChoose=(v,u)=>u?.online&&v.turn===u.team&&captain(v,u);
 const mayAnswer=(v,u)=>u?.online&&(!v.captainOnly||captain(v,u))&&v.rest!==u.id;
-const allPlayed=v=>cards.every(c=>v.played.includes(c.id));
+const allPlayed=v=>cards.every(c=>usedCard(v,c));
 const participant=(v,u)=>u.online&&(!v.captainOnly||captain(v,u))&&u.id!==v.rest;
 // 성냥 위치는 식의 왼쪽부터 7세그먼트 숫자, 연산 기호, 등호 순이다.
 function matchSlots(expr){
@@ -1273,12 +1275,12 @@ function showRps(){
 function offer(t=p().turn){followTeam(t);phase('corner')}
 function chooseCorner(id,key){
   const v=p(),card=cards.find(c=>c.id===key);
-  if(v.phase!=='corner'||!mayChoose(v,player(id))||!card||v.played.includes(key))return;
+  if(v.phase!=='corner'||!mayChoose(v,player(id))||!card||usedCard(v,card))return;
   if(card.k==='music'){phase('era');cue('open');return} // 1초 듣기는 시대를 한 번 더 고른다
   intro(card.k)
 }
 function chooseEra(id,i){
-  const v=p();if(v.phase!=='era'||!mayChoose(v,player(id))||!Number.isInteger(i)||!DATA.themes[i])return;
+  const v=p();if(v.phase!=='era'||!mayChoose(v,player(id))||!Number.isInteger(i)||!DATA.themes[i]||v.played.includes('music'+i))return;
   intro('music',i)
 }
 function rankByScore(){
@@ -1564,17 +1566,17 @@ function showProp(c){
   return svg('0 0 100 100',`<g transform="rotate(-8 50 50)" stroke="${outline}" stroke-linejoin="round" stroke-linecap="round">${art}</g>`,'ic showProp')
 }
 function cardFace(v,c){
-  const used=v.played.includes(c.id);
-  return `${showProp(c)}<span>${c.name}<small>${used?'이미 했어요':DATA.rounds[c.k].way}</small></span>`
+  const used=usedCard(v,c),left=DATA.themes.filter((_,i)=>!v.played.includes('music'+i)).length;
+  return `${showProp(c)}<span>${c.name}<small>${used?'이미 했어요':c.k==='music'&&left<DATA.themes.length?`남은 시대 ${left}개`:DATA.rounds[c.k].way}</small></span>`
 }
-const cardClass=(v,c)=>v.played.includes(c.id)?'used':'';
+const cardClass=(v,c)=>usedCard(v,c)?'used':'';
 const eraCards=()=>DATA.themes.map((name,i)=>({id:'music'+i,name,i}));
 function tvChoice(v){
   const f=v.phase;
   if(f==='rpsReady'||f==='rps')return `<h1>전원 가위바위보!</h1><p>선생님을 이긴 비율이 가장 높은 조가 코너를 골라요.</p><div class="hands">${hands.map(h=>`<b>${h}</b>`).join('')}</div>${f==='rps'?timer()+tvCounts(v):''}`;
   if(f==='rpsDone')return `<p>선생님의 선택　${hands[v.hand]} ${handNames[v.hand]}</p><h1>${tag(v.turn)} 코너 선택권 획득!</h1>
     <div class="five winRatio">${v.wins.map((w,t)=>`<section>${tag(t)}<strong>${Math.round(100*w/(v.counts[t][1]||1))}%</strong>${w}명 승리</section>`).join('')}</div>${v.drawn?'<p>같은 비율의 조끼리 추첨했어요.</p>':''}`;
-  if(f==='era')return `<h1>${tag(v.turn)} 어느 시대 노래?</h1><div class="corners eras">${eraCards().map(c=>`<section style="--delay:${c.i*.06}s">${showProp(c)}<span>${c.name}</span></section>`).join('')}</div>`;
+  if(f==='era')return `<h1>${tag(v.turn)} 어느 시대 노래?</h1><div class="corners eras">${eraCards().map(c=>`<section style="--delay:${c.i*.06}s" class="${v.played.includes(c.id)?'used':''}">${showProp(c)}<span>${c.name}</span></section>`).join('')}</div>`;
   return `<h1>${tag(v.turn)} 조장의 선택은?</h1><div class="corners">${cards.map((c,i)=>`<section style="--delay:${i*.045}s" class="${cardClass(v,c)}">${cardFace(v,c)}</section>`).join('')}</div>`
 }
 function tvBoard(v){
@@ -1675,8 +1677,8 @@ function studentChoice(v,me,u){
   if(f==='rps')return `<h2>가위바위보!</h2>${timer()}<div class="choices rpsPick">${handNames.map((h,i)=>btn('vote',hands[i]+' '+h,me.reply===i?'picked':'',i)).join('')}</div><p>${me.reply!=null?'시간이 남으면 바꿀 수 있어요.<br>마지막에 고른 손으로 정해져요!':'선생님을 이겨 보세요.'}</p>`;
   if(f==='rpsDone')return callout(`${tag(v.turn)} 선택권 획득!`,'선생님은 '+hands[v.hand]+' '+handNames[v.hand],'trophy');
   if(!mayChoose(v,u))return waitingForLeader(v);
-  if(f==='era')return `<h2>어느 시대 노래로 할까요?</h2><div class="choices corners">${eraCards().map(c=>btn('theme',showProp(c)+`<span>${c.name}</span>`,'',c.i)).join('')}</div>`;
-  return `<h2>다음 코너 고르기</h2><div class="choices corners">${cards.map(c=>btn('corner',cardFace(v,c),cardClass(v,c),c.id,v.played.includes(c.id))).join('')}</div>`
+  if(f==='era')return `<h2>어느 시대 노래로 할까요?</h2><div class="choices corners">${eraCards().map(c=>btn('theme',showProp(c)+`<span>${c.name}${v.played.includes(c.id)?'<small>이미 했어요</small>':''}</span>`,v.played.includes(c.id)?'used':'',c.i,v.played.includes(c.id))).join('')}</div>`;
+  return `<h2>다음 코너 고르기</h2><div class="choices corners">${cards.map(c=>btn('corner',cardFace(v,c),cardClass(v,c),c.id,usedCard(v,c))).join('')}</div>`
 }
 function studentMain(v,me,u){
   if(v.scene===0)return studentLobby(v,u);
@@ -2064,5 +2066,5 @@ mount()
 .netBots button{border:0;border-radius:999px;padding:6px 12px;background:#ffffff2e;color:#fff;font:inherit;font-size:13px;cursor:pointer}
 .netUnlock{position:fixed;top:18px;left:50%;translate:-50% 0;z-index:9999;border:0;border-radius:999px;padding:12px 22px;background:#ffdb36;color:#101c4f;font:800 18px sans-serif;box-shadow:0 4px 14px #0004;cursor:pointer}
 </style>
-<script src="vendor/supabase.js?v=12151322"></script><script src="vendor/qrcode.js?v=12151322"></script><script src="net.js?v=12151322"></script></body>
+<script src="vendor/supabase.js?v=12151350"></script><script src="vendor/qrcode.js?v=12151350"></script><script src="net.js?v=12151350"></script></body>
 </html>
