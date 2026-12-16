@@ -387,6 +387,15 @@ form{display:flex;flex-direction:column;gap:24px;width:100%;text-align:left}
  .hostMain:has(.roster) .roster{gap:5px}
 }
 
+@container (max-height:889px){
+ .hostMain:has(.questionNote){gap:8px;padding:11px 16px}
+ .hostMain .questionNote{gap:3px 10px;padding:9px 12px}
+ .hostMain:has(.questionNote) .primary{min-height:46px;padding:7px}
+ .hostMain:has(.questionNote) .actions button{min-height:42px;padding:5px}
+ .phone .hostMain .listen button{height:58px}.phone .hostMain .listen b{font-size:23px}.phone .hostMain .listen small{font-size:13px}
+ .phone .hostMain .hintBtn{min-height:50px;padding:4px}.phone .hostMain .hintBtn b{font-size:18px}.phone .hostMain .hintBtn small{font-size:13.5px}
+ .phone .quick button{height:35px;font-size:16px}.quick{padding:8px 14px 10px;gap:5px}
+}
 @keyframes pop{from{opacity:0;transform:translateY(24px) scale(.76)}65%{transform:scale(1.045)}to{opacity:1;transform:scale(1)}}
 @keyframes bob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-13px) rotate(2deg)}}
 @keyframes pulse{50%{opacity:.62}}
@@ -697,6 +706,14 @@ body.zoomed :is(#studentPane,#hostPane).focus{width:100vw;max-width:none;justify
 
 /* ===== 5판(12-15 저녁): 10초 맞히기 · 그림 맞히는 방 · 도형과 풀이 · 리모컨 카드 묶음 ===== */
 .tvBody .stopTitle{font-size:104px}
+.tvBody .tieTag{background:#ffe05a;color:#1c1367;border-radius:99px;padding:6px 44px 10px;font-size:44px;font-weight:1000;text-shadow:none}
+.tvBody .tieGoal{font-size:118px}
+.goalRoll{display:inline-block;height:1.2em;overflow:hidden;vertical-align:bottom;color:#ffe05a;padding:0 .06em}
+.goalRoll i{display:block;font-style:normal;animation:goalRoll 1.9s cubic-bezier(.1,.7,.15,1) both}.goalRoll b{display:block;height:1.2em;line-height:1.2em;font-weight:inherit}
+@keyframes goalRoll{from{transform:translateY(0)}}
+.ties section{display:flex;align-items:center;justify-content:center;gap:26px;padding:24px 30px;font-size:52px}.ties small{display:block;font-size:34px;color:#e0283f;line-height:1.2}
+.optionGrid.ties.row{gap:24px}.optionGrid.ties.row section:last-child:nth-child(odd){grid-column:auto;justify-self:stretch;width:auto}.ties.row section{font-size:46px;padding:18px 20px;gap:18px;border-radius:30px}
+.stopwatch.mid .ledRow{font-size:212px}.stopwatch.mid .lcd{padding:24px 40px 10px}
 .stopRank{display:grid;gap:13px;width:82%;animation:focusIn .35s .8s both}
 .stopRank>div{display:grid;grid-template-columns:76px 96px 140px 1fr 250px 170px;align-items:center;gap:18px;background:#1d155ecf;border:3px solid #a092ff5c;border-radius:26px;padding:5px 30px;font-size:46px;font-weight:900;animation:pop .45s calc(.9s + var(--i)*.14s) both}
 .stopRank>div>b:first-child{font-size:50px;color:#ffe05a;text-align:center}.stopRank .mascot{width:92px}
@@ -714,11 +731,12 @@ body.zoomed :is(#studentPane,#hostPane).focus{width:100vw;max-width:none;justify
 @keyframes cutLine{to{stroke-dashoffset:0}}
 @keyframes fadeIn{from{opacity:0}}
 @keyframes flipIn{from{transform:scaleX(-1)}}
-.deck{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;align-items:center;background:#eef0ff;border-radius:14px;padding:10px 14px;margin:8px 0 4px}
-.deck b{font-size:22px}.deck b small{font-size:15px;font-weight:800;color:#5b6390}
-.deck span{justify-self:end;background:#fff;border-radius:99px;padding:3px 12px;font-size:14.5px;font-weight:800;color:#4843df}
-.deck p{grid-column:1/-1;margin:2px 0 0;font-size:15.5px;line-height:1.45;color:#2b2e55}
-.deck p i{font-style:normal;font-weight:900;color:#4843df;margin-right:7px}
+.deck{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;align-items:center;border:2px dashed #cfd5ee;border-radius:14px;padding:8px 13px}
+.deck b{font-size:14.5px;color:#4843df}.deck small{font-size:13px;font-weight:700;color:#7a82a6;margin-left:8px}
+.questionNote{grid-template-columns:auto 1fr;column-gap:11px;align-items:baseline}.questionNote>b{grid-column:1;white-space:nowrap}.questionNote>:is(h3,p){grid-column:2;min-width:0}.questionNote>.nowAt{grid-column:1/-1}
+.questionNote .nowAt{font-size:14.5px;color:#5b6390}.nowAt b{color:#fff;background:#4843df;border-radius:99px;padding:2px 11px 3px;margin-right:8px;font-size:15px}
+.deck span{justify-self:end;font-size:14px;font-weight:700;color:#7a82a6}
+.deck p{grid-column:1/-1;margin:0;font-size:15px;line-height:1.4;color:#4a5078}
 .karaoke p.extra.on{color:#ffe27a}
 .eqs{display:grid;grid-template-columns:auto auto auto;gap:14px 34px;align-items:baseline;font-variant-numeric:tabular-nums;text-shadow:0 8px 0 #1c1367}
 .eqs>*{font-size:88px;line-height:1.18;font-weight:1000;letter-spacing:-.02em}
@@ -1699,6 +1717,8 @@ function extraProblem(){
     scene(DATA.rounds[prev.key].all?7:6);Object.assign(p(),prev,{index:prev.count-1})
   }
   const v=p();if(!corners.includes(v.key))return;
+  const bank=(v.key==='music'?DATA.bank?.music?.[g.theme]:DATA.bank?.[v.key])||[];
+  if(v.count>=bank.length)return notice('이 코너는 예비 문제까지 다 했어요.'); // 앞 문제가 다시 나오지 않게(12-16 이심전심)
   v.count++;
   if(v.index<v.count-2){notice('마지막에 두 배 문제를 한 개 더 붙였어요.');return}
   prepare(v.count-1)
@@ -1707,15 +1727,15 @@ function startAwards(){
   if(!p().lap)return; // 라운드를 시작하기 전에는 시상할 것이 없다
   fillMenu();scene(9);g.tiebreak={};g.finalRank=rankByScore();
   p().tied=teams.filter(t=>teams.some(j=>t!==j&&g.score[t]===g.score[j]));
-  if(p().tied.length){followTeam(p().tied[0]);phase('tieReady');cue('move')}
+  if(p().tied.length){followTeam(p().tied[0]);p().target=10+Math.floor(Math.random()*6);phase('tieReady');cue('move')} // 목표는 10 ~ 15초 가운데 하나(12-16 말씀)
   else awardDrum()
 }
 function startTie(){
-  g.tiebreak={};p().stopped=[];phase('tie');p().zero=now();g.nextBot=now()+9400;cue('go')
+  g.tiebreak={};Object.assign(p(),{stopped:[],times:{}});phase('tie');p().zero=now();g.nextBot=now()+p().target*1000-600;cue('go')
 }
 function stopTie(id,ms){
   const v=p(),t=player(id)?.team,real=now()-v.zero,at=Number.isFinite(ms)&&ms>0&&ms<=real+300&&real-ms<2500?ms:real;if(!player(id)?.online||!captain(v,player(id))||v.phase!=='tie'||!v.tied.includes(t)||v.stopped.includes(t))return;
-  g.tiebreak[t]=Math.abs(at-10000);v.stopped.push(t);cue('join');
+  g.tiebreak[t]=Math.abs(at-v.target*1000);v.times[t]=at;v.stopped.push(t);cue('join');
   if(v.stopped.length===v.tied.length)finishTie()
 }
 function finishTie(){g.finalRank=rankByScore();p().errors=clone(g.tiebreak);phase('tieDone');cue('win')}
@@ -2032,8 +2052,14 @@ function tvMenu(v){
     <div class="optionGrid ${menuCards(v,v.phase).length===3?'three':''}">${menuCards(v,v.phase).map(c=>`<section class="${c.left?'':'taken'}">${c.name}</section>`).join('')}</div>`
 }
 function tvAwards(v){
-  if(v.phase.startsWith('tie'))return `<h1>조장전 · 10초 감각 대결</h1><p>${v.phase==='tieReady'?'시작 후 정확히 10초가 됐을 때 조장만 눌러요.':v.phase==='tieDone'?'10초와 차이가 작을수록 앞서요.':'마음속으로 시간을 세어 보세요.'}</p>
-    <div class="optionGrid">${v.tied.map(t=>`<section>${tag(t)} ${v.errors?v.errors[t]!=null?'차이 '+(v.errors[t]/1000).toFixed(3)+'초':'미참여':v.stopped?.includes(t)?'선택 완료':'도전'}</section>`).join('')}</div>`;
+  if(v.phase.startsWith('tie')){
+    // 목표 초가 숫자판처럼 돌다가 멈춘다(10 ~ 15를 세 바퀴)
+    const n=v.target+8,roll=`<span class="goalRoll"><i style="transform:translateY(-${n*1.2}em)">${[...Array(n+1)].map((_,i)=>`<b>${10+i%6}</b>`).join('')}</i></span>`;
+    const shown=t=>v.errors?v.errors[t]!=null?`${watch(v.times[t])}<small>차이 ${(v.errors[t]/1000).toFixed(2)}초</small>`:'안 눌렀어요':v.stopped?.includes(t)?'눌렀어요!':'도전';
+    const run=v.phase==='tie';
+    return `${run?'':'<p class="tieTag">동점! 조장전</p>'}<h1 class="tieGoal">${v.phase==='tieReady'?roll:v.target}초에 가장 가깝게!</h1>${run?stopwatch('00:00:00','data-count','mid'):v.phase==='tieReady'?'<p>초시계가 사라지면 속으로 세고, 조장만 눌러요.</p>':''}
+      <div class="optionGrid ties ${run?'row':''}" ${run?`style="grid-template-columns:repeat(${v.tied.length},1fr)"`:''}>${v.tied.map(t=>`<section>${tag(t)}<div>${shown(t)}</div></section>`).join('')}</div>`
+  }
   const last=v.winners.at(-1),drum=v.phase==='drum';
   return `<div class="spot"></div><div class="podium ${drum?'rolling':''}">${drum?`<div class="drummer">${actor(0)}<i></i><i></i></div>`:teamArt(last.team)}
     <p>${drum?teams.length-v.winners.length+'위는 과연…':teams.length+1-v.winners.length+'위　'+last.score+'점'}</p>
@@ -2159,7 +2185,7 @@ function studentMain(v,me,u){
   if(v.scene===5)return studentChoice(v,me,u);
   if(v.scene===8)return `${teamArt(u.team)}<h2>코너 끝!</h2><div class="members">${v.rank.map(t=>`<div>${tag(t)} <b>${v.scores[t]}점</b></div>`).join('')}</div>`;
   if(v.scene===9){
-    if(v.phase.startsWith('tie'))return v.phase==='tie'&&captain(v,u)&&v.tied.includes(u.team)?`<h2>10초가 되면 눌러요!</h2>${btn('stopTie',v.stopped.includes(u.team)?'완료':'멈추기','buzzer','',v.stopped.includes(u.team))}`:callout('10초 감각 대결',v.phase==='tieDone'?'큰 화면을 확인해 주세요.':v.tied.includes(u.team)?'우리 조장이 도전해요.':'친구들을 응원해요!','time');
+    if(v.phase.startsWith('tie'))return v.phase==='tie'&&captain(v,u)&&v.tied.includes(u.team)?`<h2>${v.target}초에 가장 가깝게!</h2><p>초시계가 사라지면 속으로 세고,<br>${v.target}초라고 느낄 때 눌러요!</p><div class="smallCount">${ledText('00:00:00','','data-count')}</div>${btn('stopTie',v.stopped.includes(u.team)?'눌렀어요!':'지금!','buzzer','',v.stopped.includes(u.team))}`:callout(v.target+'초에 가장 가깝게!',v.phase==='tieDone'?'큰 화면을 확인해 주세요.':v.tied.includes(u.team)?'우리 조장이 도전해요.':'친구들을 응원해요!','time');
     const i=v.winners.findIndex(w=>w.team===u.team);
     return callout(i<0?'두구두구…':`우리 조 ${teams.length-i}위!`,i<0?'큰 화면을 봐 주세요.':v.winners[i].score+'점','trophy')
   }
@@ -2176,7 +2202,7 @@ const mainButton=(text,action='advance',value='',disabled=false)=>btn(action,tex
 function quickTools(v,h){
   const round=corners.includes(v.key)&&!!h.current;
   return `<footer class="quick">${[
-    ['end','flag','이 코너 끝',!v.key],['extra','plus','한 문제 더',!round&&!(v.phase==='board'&&h.previousCorner)],
+    ['end','flag','이 코너 끝',!v.key],['extra','plus','한 문제 더',round?!!h.deck&&!h.deck.spare:!(v.phase==='board'&&h.previousCorner)],
     ['skipTaste','skip','맛 판 건너뛰기',!['warm','taste'].includes(v.key)],
     ['awards','trophy',v.lap===2?'최종 시상':'1라운드 시상',!v.lap||['lap','lapDone'].includes(v.phase)||v.scene>=9],
     ['more','time','시간 더',!!h.current?.pose||!['rps','pick','answer','expired','bell','count','ready','idle'].includes(v.phase)],
@@ -2217,12 +2243,15 @@ const brief=q=>!q?'':q.pose?q.question:q.art?'그림 「'+q.answer+'」':q.lines
 function deckInfo(){
   const v=p(),k=v.key,bank=k==='music'?DATA.bank?.music?.[g.theme]:DATA.bank?.[k];
   if(!bank?.length||v.index==null)return null;
-  const next=bank[v.index+1];
-  return {spare:Math.max(0,bank.length-Math.max(v.count,v.index+1)),next:brief(next),extraNext:v.index+1>=v.count}
+  // 본 문제는 「3 / 4번째」, 그 뒤에 더한 것은 「예비 1번째」. 몸풀기 · 맛 판에는 예비가 없다.
+  const own=corners.includes(k),base=DATA.rounds[k].count,at=v.index+1,ask=at>=v.count,next=own||!ask?bank[at]:null;
+  return {now:own&&at>base?'예비 '+(at-base)+'번째':at+' / '+base+'번째',label:own&&at>=base?'다음 예비 문제':'다음 문제',
+    next:k==='music'&&next?next.answer+' · '+next.artist:brief(next),ask:ask&&!!next,spare:own?Math.max(0,bank.length-Math.max(v.count,at)):null}
 }
-function deckLine(v,h){
-  const d=h.deck;if(!d)return '';
-  return `<div class="deck"><b>${v.index+1}<small> / ${v.count}번째</small></b><span>예비 ${d.spare}문제</span>${d.next?`<p><i>${d.extraNext?'「한 문제 더」를 누르면':'다음 문제'}</i>${esc(d.next)}</p>`:'<p><i>다음</i>이 코너의 마지막이에요</p>'}</div>`
+// 다음 문제는 단추 아래에 작게 보인다(12-16 「지금 진행 문제를 위로, 밑에는 다음 예비 문제 혹은 다음 문제」).
+function nextBox(v,h){
+  const d=h.deck;if(!d||(!d.next&&d.spare==null))return '';
+  return `<div class="deck"><b>${d.next?d.label:'예비 문제까지 다 했어요'}${d.ask?'<small>「한 문제 더」를 누르면</small>':''}</b>${d.spare==null?'':`<span>남은 예비 ${d.spare}문제</span>`}${d.next?`<p>${esc(d.next)}</p>`:''}</div>`
 }
 function hostQuestion(v,h){
   const q=h.current,f=v.phase,u=who(v,v.first);
@@ -2241,11 +2270,10 @@ function hostQuestion(v,h){
   if(f==='stop')action=`<div class="between"><b>${v.pressed||0} / ${v.goal}명 누름</b>${timer()}</div>`+mainButton('지금 공개','reveal');
   if(f==='correct'||f==='result'||f==='stopDone')action=mainButton(v.key==='taste'?'메뉴 선택 열기':v.index+1<v.count?'다음 문제 준비':v.key==='warm'?'맛 판 시작':'다음 코너 정하기');
   const again=btn('redo','이 문제 한 번 더','secondary');
-  const secondary=['correct','result','stopDone'].includes(f)?`<div class="actions minor">${again}</div>`:['stop','count','wrong'].includes(f)?'':`<div class="actions minor">${f==='ready'?'':again}${btn('pass','넘기기','secondary')}</div>`;
+  const secondary=['correct','result','stopDone'].includes(f)?`<div class="actions minor">${again}</div>`:['stop','count','wrong'].includes(f)?'':`<div class="actions minor">${f==='ready'?'':again}${btn('pass',corners.includes(v.key)&&v.index+1>=v.count?'넘기고 코너 끝':'넘기기','secondary')}</div>`;
   return `<div class="between"><h3>${titleOf(v)}</h3><span>${boostLabel(v)} ${v.double?'<b class="double">×2</b>':''}</span></div>
-    ${deckLine(v,h)}<p>${labelMode(v)} · ${info}</p>
-    <article class="questionNote"><b>문제</b><h3>${esc(q.question)}${q.match?' · '+esc(q.match):''}</h3>${q.lines?`<p>${q.lines.map(esc).join(' / ')}</p>`:''}<b>정답</b><h3>${esc(q.answer)} ${q.artist?' · '+esc(q.artist):''}</h3>${q.info?`<p>${esc(q.info)}</p>`:''}${q.hint&&!['answer','expired'].includes(f)?`<p>힌트　${esc(q.hint)}</p>`:''}</article>
-    ${action}${secondary}`
+    <article class="questionNote"><p class="nowAt">${h.deck?`<b>${h.deck.now}</b>`:''}${labelMode(v)} · ${info}</p><b>문제</b><h3>${esc(q.question)}${q.match?' · '+esc(q.match):''}</h3>${q.lines?`<p>${q.lines.map(esc).join(' / ')}</p>`:''}<b>정답</b><h3>${esc(q.answer)} ${q.artist?' · '+esc(q.artist):''}</h3>${q.info?`<p>${esc(q.info)}</p>`:''}${q.hint&&!['answer','expired'].includes(f)?`<p>힌트　${esc(q.hint)}</p>`:''}</article>
+    ${action}${secondary}${nextBox(v,h)}`
 }
 function hostMain(v,h){
   if(h.panel)return hostPanel(v,h);
@@ -2276,9 +2304,9 @@ function hostMain(v,h){
     `<h3>선생님　${hands[v.hand]} ${handNames[v.hand]}</h3><h3>${tag(v.turn)} 선택권</h3>`+(f==='rpsDone'?mainButton('코너 선택 열기')+btn('rpsAgain','다시 겨루기','secondary'):'<p>조장 '+leaderName(v,v.turn)+' 님이 고르고 있어요.</p>')}`;
   if(v.scene===8)return `<h2>${v.round}번째 코너 종료</h2><div class="teamBox">${v.rank.map(t=>`<div>${tag(t)} ${v.scores[t]}점</div>`).join('')}</div>${mainButton(allPlayed(v)?'시상 시작':'다음 코너 정하기')}`;
   if(v.scene===9){
-    const txt={tieReady:'감각 대결 시작',tie:'여기서 마감',tieDone:'시상 시작',drum:'지금 공개',rank:v.winners?.length===teams.length?DATA.laps[v.lap].prize+' 고르기':`${teams.length-(v.winners?.length||0)}위 공개`};
-    return `<h2>${f.startsWith('tie')?'동점 · 10초 감각 대결':v.lap+'라운드 시상식'}</h2>
-      <p>${f.startsWith('tie')?'동점인 조의 조장들만 참여해요. 10초와 차이가 가장 작은 조가 앞서요.':f==='drum'?'드럼이 끝나면 자동으로 공개해요.':'순위를 하나씩 공개해 주세요.'}</p>
+    const txt={tieReady:'초시계 시작',tie:'여기서 마감',tieDone:'시상 시작',drum:'지금 공개',rank:v.winners?.length===teams.length?DATA.laps[v.lap].prize+' 고르기':`${teams.length-(v.winners?.length||0)}위 공개`};
+    return `<h2>${f.startsWith('tie')?`동점 · ${v.target}초 맞히기`:v.lap+'라운드 시상식'}</h2>
+      <p>${f.startsWith('tie')?`동점인 조의 조장들만 눌러요. ${v.target}초와 차이가 가장 작은 조가 앞서요. 목표는 10 ~ 15초 가운데 무작위로 정해져요.`:f==='drum'?'드럼이 끝나면 자동으로 공개해요.':'순위를 하나씩 공개해 주세요.'}</p>
       ${f==='tie'?`<h3>${v.stopped.length} / ${v.tied.length}조 참여</h3>`:''}
       ${f==='rank'?`<h3>${teams.length+1-v.winners.length}위 ${tag(v.winners.at(-1).team)}</h3>`:''}
       ${mainButton(txt[f])}`
@@ -2427,7 +2455,7 @@ function setHTML(id,html){
   const target=el(id);
   if(target._html===html)return;
   const asked=p().question!=null&&['count','bell','answer','expired','wrong','idle'].includes(p().phase); // 문제가 떠 있는 동안은 한 장면으로 본다
-  const live=id==='tv'&&(asked||['lobby','friends','leaders','pick','rps','stop'].includes(p().phase));
+  const live=id==='tv'&&(asked||['lobby','friends','leaders','pick','rps','stop','tie'].includes(p().phase));
   const key=live?[p().scene,asked?'문제':p().phase,asked?p().key:p().start,p().index,p().captainOnly].join('/'):null;
   if(key&&target._key===key){
     const temp=target.cloneNode(false);temp.innerHTML=html;syncStage(target,temp)
@@ -2466,7 +2494,7 @@ function clockFaces(){
     if(node.textContent!==String(left)){node.textContent=left;if(node.classList.contains('counting')||node.classList.contains('three'))node.animate([{transform:'scale(1.3)'},{transform:'scale(1)'}],{duration:280})}
   });
   // 초시계: 2초대까지 또렷하게, 3초부터 서서히 사라진다(다 사라진 뒤에는 숫자도 멈춰 둔다)
-  if(p().phase==='stop'){
+  if(['stop','tie'].includes(p().phase)){
     const ms=Math.max(0,now()-p().zero);
     document.querySelectorAll('[data-count]').forEach(node=>{
       node.style.setProperty('--lit',ms<3000?1:Math.max(0,1-(ms-3000)/2200).toFixed(3));
@@ -2573,5 +2601,5 @@ mount()
 .netLink.show{translate:-50% 0}.netLink.ok{background:#0f6b45;color:#fff}
 .netUnlock{position:fixed;top:18px;left:50%;translate:-50% 0;z-index:9999;border:0;border-radius:999px;padding:12px 22px;background:#ffdb36;color:#101c4f;font:800 18px sans-serif;box-shadow:0 4px 14px #0004;cursor:pointer}
 </style>
-<script src="vendor/supabase.js?v=12162105"></script><script src="vendor/qrcode.js?v=12162105"></script><script src="net.js?v=12162105"></script></body>
+<script src="vendor/supabase.js?v=12162201"></script><script src="vendor/qrcode.js?v=12162201"></script><script src="net.js?v=12162201"></script></body>
 </html>

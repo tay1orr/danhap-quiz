@@ -253,7 +253,7 @@
       } else if (ph === "tie") {
         for (const b of list) {
           const t = teamOf(b);
-          if ((v.tied || []).includes(t) && isLeader(b)) later(rnd(8500, 11500), () => still() && (note("동점대결"), send(b, "stopTie", Date.now() - v.zero)));
+          if ((v.tied || []).includes(t) && isLeader(b)) later(Math.max(300, v.zero + v.target * 1000 + rnd(-1500, 1500) - Date.now()), () => still() && (note("동점대결"), send(b, "stopTie", Date.now() - v.zero)));
         }
       }
     }
