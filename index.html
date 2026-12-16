@@ -301,9 +301,19 @@ form{display:flex;flex-direction:column;gap:24px;width:100%;text-align:left}
 .roster .tiny{max-width:100%;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .roster small{font:700 13px Arial,sans-serif;color:#5c78c0;letter-spacing:0}
 .phone .roster button.free{color:#8b95ad;background:#f5f6fa;border:1px dashed #c8cfdd}
-.phone .roster button.absent,.roster .free small{color:#9ea7bd}
+.roster .free small{color:#9ea7bd}
 .phone .roster button.chosen{border:3px solid var(--blue)}
 .phone .roster button.lost{background:#ffebc4}
+.linkLine{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 14px;background:#e9f7ef;color:#1d6b43;font-size:15px;font-weight:700}
+.linkLine span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.linkLine.lost{background:#ffebc4;color:#8a4b00}
+.phone .linkLine button{flex:none;height:32px;min-height:0;padding:0 12px;font-size:15px;font-weight:800;border-radius:9px;background:#fff;border:1px solid #b9c4de;color:#223c87}
+.phone .linkLine button.active{background:var(--yellow)}
+.record>span{display:flex;align-items:center;gap:8px}.record i{font-style:normal;font-size:13px;margin-left:8px;padding:2px 8px;border-radius:99px;background:#ffebc4;color:#8a4b00}
+.phone .record button.mini{height:30px;min-height:0;padding:0 11px;font-size:14px;border-radius:8px;background:#fff;border:1px solid #e2b7b7;color:#b23333}
+.phone .studentHero.slim{height:15%}.phone .studentHero.slim small{display:none}.phone .studentHero.slim .mascot{width:82px;height:82px}
+.phone .backHint,.phone .joinNote{margin:14px 28px 0;border-radius:14px;padding:11px 14px;font-size:16px;line-height:1.5}
+.phone .backHint{background:#fff3c4;color:#5a4300}.phone .joinNote{background:#ffe3e0;color:#9c2b1f;font-weight:700}
 .historyLink{color:#4d5b7b;font-size:17px;justify-content:flex-start}
 .historyLink b{color:var(--blue)}
 .historyLink .ic:last-child{margin-left:auto}
@@ -1937,14 +1947,15 @@ function renderTV(pub){
 }
 const field=(label,key,placeholder,len,numeric=true,value='',extra='')=>`<label class="field">${label}<span><input id="${key}" name="${key}" value="${esc(value)}" ${numeric?'inputmode="numeric" pattern="[0-9]*"':''} placeholder="${placeholder}" autocomplete="off" maxlength="${len}">${extra}</span></label>`;
 const callout=(message,sub='',icon='sparkle')=>`<div class="callout">${actor(({time:3,trophy:5,group:4,check:2,bolt:0})[icon]??1)}<h2>${message}</h2><p>${sub}</p></div>`;
-function studentLobby(v,u){
+function studentLobby(v,u,me){
   if(u)return `${callout('입장 완료!',esc(u.name)+' 님, 큰 화면에서 내 자리를 찾아보세요.','check')}`;
-  return `<div class="studentHero"><div><small>1학년 7반</small><h2>단합대회 특집</h2></div>${mascot()}${svg('0 0 400 170',star(232,35,12)+spark(202,67,9)+star(32,146,9)+spark(365,35,16),'sprinkles')}</div>
+  return `<div class="studentHero ${me?.note||v.scene?'slim':''}"><div><small>1학년 7반</small><h2>단합대회 특집</h2></div>${mascot()}${svg('0 0 400 170',star(232,35,12)+spark(202,67,9)+star(32,146,9)+spark(365,35,16),'sprinkles')}</div>
+    ${me?.note?`<p class="joinNote">${esc(me.note)}</p>`:v.scene?'<p class="backHint">하던 친구는 <b>같은 학번과 처음 쓴 닉네임</b>을 적어요. 하던 곳에서 바로 이어서 할 수 있어요.</p>':''}
     <form id="joinForm">
     ${field('학번','no','다섯 자리',5,true,'')}
     ${field('입장 번호','code','큰 화면의 네 자리 번호',4)}
     ${field('닉네임','nickname','여섯 글자 이내',6,false,'',btn('dice',ic('dice'),'dice'))}
-    <button class="primary yellow" type="submit">입장하기 ${ic('arrow')}</button></form>
+    <button class="primary yellow" type="submit">${v.scene?'이어서 하기':'입장하기'} ${ic('arrow')}</button></form>
     <p class="privacy">${ic('lock')} 학번은 선생님만 볼 수 있어요.</p>`
 }
 function studentQuestion(v,me,u){
@@ -2000,14 +2011,13 @@ function studentChoice(v,me,u){
   return `<h2>다음 코너 고르기</h2><div class="choices corners">${cards.map(c=>btn('corner',cardFace(v,c),cardClass(v,c),c.id,usedCard(v,c))).join('')}</div>`
 }
 function studentMain(v,me,u){
-  if(v.scene===0)return studentLobby(v,u);
+  if(v.scene===0||!u)return studentLobby(v,u,me);
   if(v.phase==='stop'||v.phase==='stopDone'){
     const m=me.stop;
     if(v.phase==='stopDone')return m&&m.ms!=null?`<p>내 기록</p><strong class="stopMine">${watch(m.ms)}</strong><h2>${m.rank}등</h2><p>10초와 ${(Math.abs(m.ms-v.target*1000)/1000).toFixed(2)}초 차이예요.</p>`:callout('이번엔 안 눌렀어요','다음 문제로 가요!','time');
     if(m)return callout('눌렀어요!','결과는 큰 화면에서 확인해요.','check');
     return `<h2>${esc(v.question)}</h2><p>초시계가 사라지면 속으로 세고,<br>10초라고 느낄 때 눌러요!</p><div class="smallCount">${ledText('00:00:00','','data-count')}</div>${btn('stopTime',`${actor(0)}<span>지금!</span>`,'buzzer')}`
   }
-  if(!u)return callout('입장 대기','선생님께 입장을 요청하세요.');
   if(v.scene===1)return me.sent?callout('제출했어요!','조는 곧 랜덤으로 뽑아요.<br>두근두근!','check')+btn('editFriends','바꾸기','secondary'):
     `<h2>조 뽑기 직전!</h2><p>같이 하고 싶은 친구가 있으면${v.named?' 큰 화면에서<br>번호를 찾아':'<br>번호로'} <b>딱 한 명</b>만 눌러요. 말하기 없기!</p>
     <div class="numGrid">${range(Math.max(30,...(v.nums||[]))).map(i=>btn('pickFriend',i+1,draft.f1===String(i+1)?'picked':'',i+1,i+1===me.num||!v.nums?.includes(i+1))).join('')}</div>
@@ -2055,10 +2065,9 @@ function quickTools(v,h){
   ].map(([k,icon,label,disabled])=>btn(k,ic(icon)+label,k==='double'&&v.double?'active':'','',disabled)).join('')}</footer>`
 }
 function roster(v,h,select=false){
-  return `<div class="roster">${range(30).map(i=>{
-    const no=10701+i,u=who(v,h.roster[no]);
-    const available=has(h.roster,no);
-    return btn(select?'designate':'seat',`<small>${pad(i+1)}</small><span class="${u?.name.length>3?'tiny':''}">${u?esc(u.name):available?'대기':'–'}</span>`,(!u?'free ':'')+(!available?'absent ':'')+(u&&!u.online?'lost ':'')+(h.panel==='seat'+no?'chosen':''),select?u?.id:no,!available||(select&&(!u||!eligible(v,u))))
+  return `<div class="roster">${Object.keys(h.roster).map(no=>{
+    const u=who(v,h.roster[no]);
+    return btn(select?'designate':'seat',`<small>${no.slice(-2)}</small><span class="${u?.name.length>3?'tiny':''}">${u?esc(u.name):'대기'}</span>`,(!u?'free ':'')+(u&&!u.online?'lost ':'')+(h.panel==='seat'+no?'chosen':''),select?u?.id:no,select&&(!u||!eligible(v,u)))
   }).join('')}</div>`
 }
 function hostPanel(v,h){
@@ -2072,9 +2081,10 @@ function hostPanel(v,h){
     return `<div class="between"><h3>${isBell?'발표자':'선택할 조'} 직접 지정</h3>${close}</div>${isBell?`<p>학번 107 + 아래 두 자리</p>${roster(v,h,true)}`:`<div class="choices">${teams.map(t=>btn('setTurn',tag(t),'',t,isMenu(v)&&v.orders[t][v.phase]!=null)).join('')}</div>`}`
   }
   if(key==='records')return `<div class="between"><h3>중복 입장 시도</h3>${close}</div>${h.records.length?h.records.map(r=>`<div class="record"><b>${r.no} · ${esc(r.name)}</b><p>${r.time}</p></div>`).join(''):'<p>아직 기록이 없어요.</p>'}`;
-  if(key==='register')return `<div class="between"><h3>학번 대조표</h3>${close}</div>${Object.keys(h.roster).map(no=>{
-    const id=h.roster[no],u=who(v,id);
-    return `<div class="between record"><b>${no}　${esc(u?.name||'대기')}</b>${v.scene===1?(has(h.friends,id)?h.friends[id].length?'→ '+h.friends[id][0]:'누구든':'미제출'):u?.team!=null?tag(u.team):''}</div>`
+  const away=no=>{const u=who(v,h.roster[no]);return v.scene&&u&&!u.online?1:0}; // 끊긴 학생을 맨 위에
+  if(key==='register')return `<div class="between"><h3>학번 대조표</h3>${close}</div>${v.scene?'<p>나갔던 학생은 QR을 찍고 <b>같은 학번과 닉네임</b>을 적으면 이어서 해요. 닉네임을 잊었으면 여기서 보고 알려 주세요.</p>':''}${Object.keys(h.roster).sort((a,b)=>away(b)-away(a)||a-b).map(no=>{
+    const id=h.roster[no],u=who(v,id),off=away(no);
+    return `<div class="between record ${off?'off':''}"><b>${no}　${esc(u?.name||'대기')}${off?'<i>끊김</i>':''}</b><span>${off?btn('clear','비우기','mini',no):''}${v.scene===1?(has(h.friends,id)?h.friends[id].length?'→ '+h.friends[id][0]:'누구든':'미제출'):u?.team!=null?tag(u.team):''}</span></div>`
   }).join('')}`;
   const no=key.slice(4),u=who(v,h.roster[no]);
   return `<div class="between"><h3>입장 확인</h3>${close}</div>${roster(v,h)}
@@ -2148,12 +2158,18 @@ function hostMain(v,h){
   if(v.scene===10)return `<h2>단합대회 마무리</h2><p>메뉴를 확인한 뒤 전원의 닉네임이 나오는 끝 자막을 틀어 주세요.</p>${mainButton(f==='summary'?'끝 자막 시작':'메뉴 다시 보기')}`;
   return hostQuestion(v,h)
 }
+// 끊긴 학생과 「QR 보이기」. 첫 화면에는 QR 이 늘 떠 있으니 시작한 뒤에만 나온다.
+function linkLine(v,h){
+  if(!v.scene)return '';
+  const off=v.people.filter(u=>!u.online),no=u=>(Object.keys(h.roster).find(n=>h.roster[n]===u.id)||'').slice(-2);
+  return `<div class="linkLine ${off.length?'lost':''}"><span>${off.length?`연결 끊김 ${off.length}명　`+off.map(u=>esc(u.name)+'('+no(u)+'번)').join(' · '):v.people.length+'명 모두 연결됨'}</span>${btn('toggleQr',v.qr?'QR 닫기':'QR 보이기',v.qr?'active':'',v.qr?0:1)}</div>`
+}
 function renderHost(pub,host){
   const toggle=host.current&&!isMenu(pub)&&!['correct','result','menuDone'].includes(pub.phase);
   return `<header class="hostBar"><b>${actor(0)} 진행 중</b>
     ${toggle?btn('toggleCaptain','조장전 '+(pub.captainOnly?'켬':'끔'),pub.captainOnly?'chosen':''):''}
     ${pub.phase==='leaders'||captainsReady(pub)?btn('leaders','조장'):''}${btn('register','학번표')}</header>
-    <section class="hostMain">${hostMain(pub,host)}</section>${quickTools(pub,host)}`
+    ${linkLine(pub,host)}<section class="hostMain">${hostMain(pub,host)}</section>${quickTools(pub,host)}`
 }
 /* 시연용 작업대. 실제 서비스의 학생/교사 메시지는 아래 두 함수에서 각각 전송한다. */
 const el=id=>document.getElementById(id);
@@ -2178,9 +2194,11 @@ function hostAction(name,value){
     pass:nextProblem,retry,reveal,end:endCorner,extra:extraProblem,skipTaste,awards:startAwards,
     more:moreTime,double:toggleDouble,designate:()=>designate(value),
     rpsAgain:playRps,setHand:()=>setHand(+value),toggleCaptain,setLeader:()=>claimLeader(+value,true),
-    setTurn:()=>transferTurn(+value)
+    setTurn:()=>transferTurn(+value),toggleQr:()=>{p().qr=value==null||value===''?!p().qr:!!+value}
   };
   if(!has(actions,name))return demoAction(name,value);
+  if(name==='toggleQr'){actions[name]();return true}
+  p().qr=false; // 다른 단추를 누르면 큰 화면의 QR 은 닫힌다
   if(name!=='undo')remember();actions[name]();return true
 }
 function demoAction(name,value){
@@ -2418,7 +2436,17 @@ mount()
 .netBots{position:fixed;right:14px;bottom:14px;z-index:9999;display:flex;gap:10px;align-items:center;background:#141a3cd9;color:#fff;border-radius:999px;padding:7px 8px 7px 16px;font:600 15px "Pretendard","Malgun Gothic",sans-serif}
 .netBots.up{right:46px;bottom:330px}
 .netBots button{border:0;border-radius:999px;padding:6px 12px;background:#ffffff2e;color:#fff;font:inherit;font-size:13px;cursor:pointer}
+.netQr{position:fixed;inset:0;z-index:9990;display:grid;place-items:center;background:#0b0a33c2;font-family:"Pretendard","Malgun Gothic",sans-serif}
+.netQr[hidden]{display:none}
+.netQr section{display:flex;gap:3.2vw;align-items:center;background:#fffef8;border:.42vw solid #22105e;border-radius:2.4vw;box-shadow:0 .7vw #21135f;padding:2.2vw 3.6vw 2.2vw 2.2vw;color:#101d51}
+.netQr svg{display:block;width:27vw;height:27vw}
+.netQr h2{font-size:3.8vw;font-weight:1000;margin:0 0 1.2vw;letter-spacing:-.02em}
+.netQr p{font-size:2vw;font-weight:700;line-height:1.6;margin:0 0 1.6vw}
+.netQr em{font-style:normal;background:#ffe05a;border-radius:.4vw;padding:0 .4vw}
+.netQr small{font-size:1.7vw;font-weight:700;color:#4a5590}.netQr small b{font-size:2.6vw;letter-spacing:.08em;color:#101d51;margin-left:.5vw}
+.netLink{position:fixed;top:10px;left:50%;translate:-50% -90px;z-index:9999;max-width:92vw;padding:10px 18px;border-radius:999px;background:#3a2a10;color:#ffd98a;font:800 16px/1.3 "Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif;text-align:center;box-shadow:0 4px 14px #0005;transition:translate .25s;pointer-events:none}
+.netLink.show{translate:-50% 0}.netLink.ok{background:#0f6b45;color:#fff}
 .netUnlock{position:fixed;top:18px;left:50%;translate:-50% 0;z-index:9999;border:0;border-radius:999px;padding:12px 22px;background:#ffdb36;color:#101c4f;font:800 18px sans-serif;box-shadow:0 4px 14px #0004;cursor:pointer}
 </style>
-<script src="vendor/supabase.js?v=12161553"></script><script src="vendor/qrcode.js?v=12161553"></script><script src="net.js?v=12161553"></script></body>
+<script src="vendor/supabase.js?v=12161754"></script><script src="vendor/qrcode.js?v=12161754"></script><script src="net.js?v=12161754"></script></body>
 </html>

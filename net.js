@@ -426,7 +426,11 @@
           changed = true;
         }
         if (u.name !== s.nick) (u.name = s.nick), (changed = true);
-        if (u.online !== !!s.on) (u.online = !!s.on), (changed = true);
+        if (u.online !== !!s.on) {
+          u.online = !!s.on;
+          changed = true;
+          if (u.online && p().scene) toastN++, (g.netHostToast = { msg: u.name + " 님이 다시 연결됐어요", n: toastN });
+        }
       }
       for (const t of tries || []) {
         if (t.ms <= (g.netLastTry || 0)) continue;
@@ -469,7 +473,8 @@
               // 누를 때 보던 장면(at)이 지금 장면과 다르면 두 번 누른 것으로 보고 무시한다.
               let value = it.value;
               if (value && typeof value === "object" && !Array.isArray(value) && Object.hasOwn(value, "__at")) {
-                if (value.__at !== stampOf(p())) continue;
+                // QR 과 자리 비우기는 장면과 상관없고 두 번 눌려도 탈이 없어 그대로 받는다.
+                if (value.__at !== stampOf(p()) && !["toggleQr", "clear"].includes(it.name)) continue;
                 value = value.__v;
               }
               if (it.host) {
@@ -566,8 +571,25 @@
 
     const tools = document.createElement("div");
     tools.className = "netTools";
-    tools.innerHTML = '<button type="button">음원 폴더 고르기</button><span></span>';
+    tools.innerHTML = '<button type="button">음원 폴더 고르기</button><span></span><button type="button" class="qr">QR 보이기</button>';
     document.body.appendChild(tools);
+    // 시작한 뒤에도 QR 을 띄울 수 있게(리모컨의 「QR 보이기」 또는 여기 단추). 장면을 다시 그리지 않게 위에 따로 덮는다.
+    const qrBox = document.createElement("div");
+    qrBox.className = "netQr";
+    qrBox.hidden = true;
+    document.body.appendChild(qrBox);
+    const paintQr = (pub) => {
+      const on = !!(pub.qr && pub.scene);
+      if (on && qrBox.hidden)
+        qrBox.innerHTML = `<section>${window.partyQR(pub)}<div><h2>다시 들어오기</h2><p>휴대폰 카메라로 찍고<br><em>같은 학번과 처음 쓴 닉네임</em>을 적으면<br>하던 곳에서 이어서 해요.</p><small>입장 번호 <b>${pub.code || ""}</b></small></div></section>`;
+      qrBox.hidden = !on;
+      tools.querySelector(".qr").textContent = on ? "QR 닫기" : "QR 보이기";
+    };
+    tools.querySelector(".qr").onclick = () => {
+      if (!ready || !p().scene) return;
+      hostAction("toggleQr");
+      paint();
+    };
     // 1초 듣기는 음원이 있는 노래만 낸다. 못 받은 노래는 건너뛰고 예비가 앞으로 온다(폴더를 안 골랐으면 그대로).
     let allMusic = null;
     const readySongs = () => {
@@ -664,6 +686,7 @@
       ready = true;
       window.onPaint = (pub) => {
         watchAudio(pub);
+        paintQr(pub);
         publish();
       };
       ch.on("broadcast", { event: "poke" }, ({ payload }) => payload.to === "engine" && pump()).subscribe();
@@ -728,16 +751,43 @@
     const tk = "danhap-token-" + room + (new URLSearchParams(location.search).get("t") || "");
     let token = store(tk);
     if (!token) store(tk, (token = crypto.randomUUID() + crypto.randomUUID()));
-    try {
-      const code = sessionStorage.getItem("danhap-code");
-      if (code) draft.code = code;
-    } catch {}
+    // 다시 들어올 때 손이 덜 가게, 이 휴대폰에서 썼던 학번과 닉네임을 채워 둔다.
+    const meKey = tk.replace("token", "me");
+    const prefill = () => {
+      try {
+        const m = JSON.parse(store(meKey) || "null");
+        if (m) Object.assign(draft, { no: m.no, nickname: m.name });
+        const code = sessionStorage.getItem("danhap-code");
+        if (code) draft.code = code;
+      } catch {}
+    };
+    prefill();
+    let joinNote = "";
+    // 연결 상태를 화면 위에 잠깐 알린다(끊김 → 다시 잇는 중 → 다시 연결됨).
+    const link = document.createElement("div");
+    link.className = "netLink";
+    document.body.appendChild(link);
+    let fails = 0;
+    let lost = false;
+    let hideLink;
+    const linkShow = (text, ok) => {
+      lost = !ok;
+      link.textContent = text;
+      link.className = "netLink show" + (ok ? " ok" : "");
+      clearTimeout(hideLink);
+      if (ok) hideLink = setTimeout(() => link.classList.remove("show"), 2500);
+    };
+    const linkTo = (ok) => {
+      if (!ok) return void ((++fails >= 2 || !navigator.onLine) && linkShow("연결이 끊겼어요 · 다시 잇는 중", false));
+      fails = 0;
+      if (lost) linkShow("다시 연결됐어요!", true);
+    };
     const WHY = {
       code: "큰 화면의 입장 번호를 확인해 주세요.",
       no: "우리 반 학번(다섯 자리)을 입력해 주세요.",
       nick: "닉네임은 1~8자로 입력해 주세요.",
       dup: "이미 있는 닉네임이에요.",
-      taken: "이미 들어온 학번이에요. 선생님께 알려 주세요.",
+      taken: "이미 들어온 학번이에요. 처음에 쓴 닉네임을 그대로 적어 주세요.",
       other: "이 휴대폰은 이미 다른 학번으로 들어와 있어요.",
       token: "다시 열어 주세요.",
     };
@@ -757,7 +807,7 @@
       g = { pub, boards, replies: {}, replyMs: {}, friends: {}, called: null };
       viewer = id;
       if (joined && !extra) return setHTML("student", waitBox("들어가는 중이에요", "잠시만 기다려 주세요."));
-      let me = extra || { id: -1, friends: [], board: null };
+      let me = extra || { id: -1, friends: [], board: null, note: joinNote };
       if (extra && pub.match) {
         if (!(id in boards)) boards[id] = extra.board || blankMatch();
         me = { ...me, board: clone(boards[id]) };
@@ -772,9 +822,14 @@
     const pull = async (force) => {
       try {
         const d = await rpc("party_pull", { p_token: token, p_seq: force ? -1 : seq });
+        linkTo(true);
         if (!d.ok) {
           // 아직 들어오지 않은 휴대폰: 모두가 보는 것만 받아 들어오기 화면을 그린다.
-          if (joined) (joined = false), (extra = null), (seen = "");
+          if (joined) {
+            (joined = false), (extra = null), (seen = "");
+            joinNote = "다른 창에서 이어서 하고 있거나 연결이 풀렸어요. 여기서 하려면 학번과 닉네임을 확인하고 눌러 주세요.";
+            prefill();
+          }
           const r = await rpc("party_peek");
           if (r && r.pub) take(r.pub, null, () => null);
           return;
@@ -787,6 +842,7 @@
         take(d.pub, d.me, (me) => me && me.toast);
       } catch (e) {
         console.error(e);
+        linkTo(false);
       }
     };
 
@@ -802,7 +858,14 @@
         if (["dice", "sound", "zoom"].includes(name)) return demoAction(name, value);
         if (name === "join") {
           const r = await rpc("party_join", { p_code: (value.code || "").trim(), p_no: +value.no || 0, p_nick: (value.name || "").trim(), p_token: token });
-          if (!r.ok) return say(WHY[r.why] || "들어오지 못했어요.");
+          if (!r.ok) {
+            joinNote = r.why === "taken" ? "이미 들어온 학번이에요. 이어서 하려면 처음에 쓴 닉네임을 그대로 적어 주세요. 잊었으면 선생님께 여쭤보세요." : "";
+            if (pub) redraw();
+            return joinNote && pub ? undefined : say(WHY[r.why] || "들어오지 못했어요.");
+          }
+          store(meKey, JSON.stringify({ no: String(value.no).trim(), name: r.nick }));
+          joinNote = "";
+          if (r.back) linkShow("다시 연결됐어요! 하던 곳에서 이어서 해요.", true);
           draft = {};
           poke({ to: "engine" });
           return pull(true);
@@ -844,7 +907,14 @@
       if (payload.to === "all" || (payload.to === "some" && payload.pids && payload.pids.includes(myPid))) pull();
     }).subscribe();
     setInterval(pull, 2500);
-    document.addEventListener("visibilitychange", () => document.visibilityState === "visible" && pull(true));
+    window.addEventListener("offline", () => linkTo(false));
+    window.addEventListener("online", () => pull(true));
+    let hiddenAt = 0;
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState !== "visible") return void (hiddenAt = Date.now());
+      if (joined && hiddenAt && Date.now() - hiddenAt > 10000) linkShow("다시 잇는 중이에요", false);
+      pull(true);
+    });
     keepAwake();
     redraw();
     reveal();
