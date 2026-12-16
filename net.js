@@ -542,7 +542,8 @@
       if (!src) return false;
       stopAudio();
       audio = ahead[name] || new Audio(src);
-      audio.currentTime = 0;
+      // 아직 안 튼 조각에 「처음으로」를 걸면, PC 가 바쁠 때 0.2초 조각이 두 번 나기도 해서(12-16) 튼 적 있을 때만 되감는다.
+      if (audio.currentTime) audio.currentTime = 0;
       audioKind = kind;
       audio.play().catch(() => {});
       return true;

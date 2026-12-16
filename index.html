@@ -843,7 +843,7 @@ const DATA={
   rounds:{
     warm:{name:'몸풀기',rule:'밸런스 게임과 10초 맞히기, 점수 없이 가볍게 시작해요!',count:2},
     taste:{name:'맛 판',rule:'네 코너를 미리 맛봐요. 맞힌 조의 조장이 치킨과 피자를 골라요.',count:4},
-    music:{name:'1초 듣고 노래 맞추기',short:'1초 음악',way:'시대 고르기',rule:'전주 1초만 듣고 제목을 맞혀요. 1초 200점, 3초 150점, 5초 100점!',count:4,respond:8},
+    music:{name:'1초 듣고 노래 맞추기',short:'1초 음악',way:'시대 고르기',rule:'전주 1초만 듣고 제목을 맞혀요. 1초\u00a0300점, 3초\u00a0150점, 5초\u00a0100점!',count:4,respond:8},
     lyrics:{name:'가사 보고 노래 맞추기',short:'가사',way:'먼저 누르기',rule:'가사 두 줄만 보고 제목을 맞혀요. 두 줄 200점, 한 줄 더 보면 100점!',count:4,respond:10},
     emoji:{name:'이모지 보고 노래 맞추기',short:'이모지',way:'먼저 누르기',rule:'이모지를 이어 읽으면 노래가 보여요. 제목을 맞혀 보세요!',count:4},
     brain:{name:'뇌풀기',way:'먼저 누르기',rule:'숫자의 비밀을 찾고 성냥을 옮겨요. 풀이가 떠오르면 바로 벨!',count:4,respond:15},
@@ -1405,7 +1405,7 @@ function designate(id){
   buzz(+id,true)
 }
 function basePoints(){
-  const v=p();return !corners.includes(v.key)?0:(kind(v)==='music'?[200,150,100][v.stage]:['draw','lyrics'].includes(kind(v))?[200,100][v.stage]:100)*(v.double?2:1)
+  const v=p();return !corners.includes(v.key)?0:(kind(v)==='music'?[300,150,100][v.stage]:['draw','lyrics'].includes(kind(v))?[200,100][v.stage]:100)*(v.double?2:1)
 }
 function correct(){
   const v=p(),u=player(v.first);if(!u||!['answer','expired'].includes(v.phase))return;
@@ -2420,5 +2420,5 @@ mount()
 .netBots button{border:0;border-radius:999px;padding:6px 12px;background:#ffffff2e;color:#fff;font:inherit;font-size:13px;cursor:pointer}
 .netUnlock{position:fixed;top:18px;left:50%;translate:-50% 0;z-index:9999;border:0;border-radius:999px;padding:12px 22px;background:#ffdb36;color:#101c4f;font:800 18px sans-serif;box-shadow:0 4px 14px #0004;cursor:pointer}
 </style>
-<script src="vendor/supabase.js?v=12161152"></script><script src="vendor/qrcode.js?v=12161152"></script><script src="net.js?v=12161152"></script></body>
+<script src="vendor/supabase.js?v=12161308"></script><script src="vendor/qrcode.js?v=12161308"></script><script src="net.js?v=12161308"></script></body>
 </html>
