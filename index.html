@@ -843,7 +843,7 @@ const DATA={
   rounds:{
     warm:{name:'몸풀기',rule:'밸런스 게임과 10초 맞히기, 점수 없이 가볍게 시작해요!',count:2},
     taste:{name:'맛 판',rule:'네 코너를 미리 맛봐요. 맞힌 조의 조장이 치킨과 피자를 골라요.',count:4},
-    music:{name:'1초 듣고 노래 맞추기',short:'1초 음악',way:'시대 고르기',rule:'전주 1초만 듣고 제목을 맞혀요. 1초 200점, 3초 150점, 10초 100점!',count:4,respond:8},
+    music:{name:'1초 듣고 노래 맞추기',short:'1초 음악',way:'시대 고르기',rule:'전주 1초만 듣고 제목을 맞혀요. 1초 200점, 3초 150점, 5초 100점!',count:4,respond:8},
     lyrics:{name:'가사 보고 노래 맞추기',short:'가사',way:'먼저 누르기',rule:'가사 두 줄만 보고 제목을 맞혀요. 두 줄 200점, 한 줄 더 보면 100점!',count:4,respond:10},
     emoji:{name:'이모지 보고 노래 맞추기',short:'이모지',way:'먼저 누르기',rule:'이모지를 이어 읽으면 노래가 보여요. 제목을 맞혀 보세요!',count:4},
     brain:{name:'뇌풀기',way:'먼저 누르기',rule:'숫자의 비밀을 찾고 성냥을 옮겨요. 풀이가 떠오르면 바로 벨!',count:4,respond:15},
@@ -1378,7 +1378,7 @@ function openQuestion(){
   }
   if(q.pose)phase('count',1);
   else if(q.mode==='pick')startPick();
-  else if(kind(v)==='music')phase('count',1.6); // 첫 구간이 0.5초라, 여는 소리가 끝나고 조용해진 뒤에 튼다
+  else if(kind(v)==='music')phase('count',1.6); // 첫 구간이 아주 짧아(실제 0.2초), 여는 소리가 끝나고 조용해진 뒤에 튼다
   else openBell()
 }
 function playClip(){openBell();if(!(window.partyClip&&window.partyClip(g.current,p().stage)))cue('music',p().stage)}
@@ -1386,7 +1386,7 @@ function openBell(){
   const v=p();v.first=null;delete v.board;v.skip=g.skipTeam;
   if(kind(v)==='draw'&&v.stage)v.letters=[...String(g.current.answer).replace(/\s/g,'')].length; // 글자 수는 두 번째 그림부터
   if(kind(v)==='lyrics')v.lines=(g.current.lines||[]).slice(0,(v.stage||0)+2); // 공개한 줄만 내놓는다
-  phase('bell',(v.match?v.moves>1?50:35:v.figure?35:kind(v)==='brain'?24:kind(v)==='music'&&v.stage===2?20:12)+(g.extra||0));g.extra=0;
+  phase('bell',(v.match?v.moves>1?50:35:v.figure?35:kind(v)==='brain'?24:kind(v)==='music'&&v.stage===2?15:12)+(g.extra||0));g.extra=0;
   g.nextBot=now()+(v.match?12500:4700);if(kind(v)!=='music')cue('go')
 }
 function eligible(v,u){
@@ -1824,7 +1824,7 @@ function tvQuestion(v){
   const tip=v.hint?`<div class="hint">힌트　${esc(v.hint)}</div>`:'';
   const prompt=v.figure?`<h2 class="figQ">${esc(v.question)}</h2><div class="figure">${figureArt(v.figure)}</div>`:v.subs&&f==='pick'?`<h1 class="balanceQ">${esc(v.question)}</h1>${balance(v)}`:v.match?`<h2>${esc(v.question)}</h2>${matchBoard(v.match,v.board)}`:
     k==='lyrics'?`<div class="karaoke">${showProp({id:'lyrics'})}${[0,1,2].map(i=>{const line=v.lines?.[i];return `<p class="${line?'on':''} ${i===2?'extra':''}" style="font-size:${line&&line.length>21?54:line&&line.length>15?64:74}px">${line?`<span>${esc(line)}</span>`:'한 줄 더…'}</p>`}).join('')}</div>${v.key==='lyrics'?`<p>${v.stage?'한 줄 더 · 100점':'두 줄 · 200점'}</p>`:''}`:
-    k==='music'?`<div class="wave ${f==='bell'?'playing':''}">${range(19).map(i=>`<i style="--i:${i};height:${[42,62,97,137,95,62][i%6]}px"></i>`).join('')}</div><p>${v.theme||'맛보기'} · ${[1,3,10][v.stage]}초 듣기</p>`:
+    k==='music'?`<div class="wave ${f==='bell'?'playing':''}">${range(19).map(i=>`<i style="--i:${i};height:${[42,62,97,137,95,62][i%6]}px"></i>`).join('')}</div><p>${v.theme||'맛보기'} · ${[1,3,5][v.stage]}초 듣기</p>`:
     eqChips(v.question)||`<h1 style="${k==='emoji'?'white-space:nowrap;':''}font-size:${k==='emoji'?Math.min(160,Math.floor(1580/emojiWidth(v.question))):v.question.length>64?71:v.question.length>30?85:v.question.length>12?100:148}px">${esc(v.question)}</h1>`;
   let status='';
   if(f==='count')status=k==='music'?'<p>쉿! 잘 들어 보세요</p>':'<p>잠시 후, 자세를 골라요!</p>';
@@ -2096,7 +2096,7 @@ function deckLine(v,h){
 function hostQuestion(v,h){
   const q=h.current,f=v.phase,u=who(v,v.first);
   if(f==='intro')return `<h2>${v.title}</h2><p>${v.rule}</p>${mainButton('첫 문제 준비')}`;
-  const info=q.mode==='stop'?'모두 속으로 10초를 세요':q.pose?'1초 뒤 3초 동안 선택':q.mode==='pick'?`고르기 ${q.choose}초`:`${kind(v)==='music'?'1 · 3 · 10초':'즉시 벨'} · 답변 ${q.respond}초`;
+  const info=q.mode==='stop'?'모두 속으로 10초를 세요':q.pose?'1초 뒤 3초 동안 선택':q.mode==='pick'?`고르기 ${q.choose}초`:`${kind(v)==='music'?'1 · 3 · 5초':'즉시 벨'} · 답변 ${q.respond}초`;
   let action='';
   if(f==='ready')action=mainButton('열기');
   if(f==='bell'||f==='idle')action=`${mainButton(f==='idle'?'다시 열기':'다른 학생이 누르기',f==='idle'?'retry':'fakeBuzz')}`;
@@ -2420,5 +2420,5 @@ mount()
 .netBots button{border:0;border-radius:999px;padding:6px 12px;background:#ffffff2e;color:#fff;font:inherit;font-size:13px;cursor:pointer}
 .netUnlock{position:fixed;top:18px;left:50%;translate:-50% 0;z-index:9999;border:0;border-radius:999px;padding:12px 22px;background:#ffdb36;color:#101c4f;font:800 18px sans-serif;box-shadow:0 4px 14px #0004;cursor:pointer}
 </style>
-<script src="vendor/supabase.js?v=12160523"></script><script src="vendor/qrcode.js?v=12160523"></script><script src="net.js?v=12160523"></script></body>
+<script src="vendor/supabase.js?v=12161005"></script><script src="vendor/qrcode.js?v=12161005"></script><script src="net.js?v=12161005"></script></body>
 </html>

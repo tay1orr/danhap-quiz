@@ -521,22 +521,40 @@
       audio = null;
       audioKind = "";
     };
+    // 문제를 준비할 때 그 노래의 조각(1 · 3 · 5초와 후렴)을 미리 불러 둔다. 첫 조각이 0.2초라 늦게 나면 티가 나서(12-16).
+    const ahead = {};
+    let aheadFor = "";
+    const loadAhead = (q) => {
+      if (!q || !q.clip || q.clip === aheadFor) return;
+      aheadFor = q.clip;
+      for (const k of Object.keys(ahead)) delete ahead[k];
+      for (const s of ["1", "3", "5", "c"]) {
+        const src = clips[q.clip + "_" + s];
+        if (!src) continue;
+        const a = new Audio(src);
+        a.preload = "auto";
+        a.load();
+        ahead[q.clip + "_" + s] = a;
+      }
+    };
     const playFile = (name, kind) => {
       const src = clips[name];
       if (!src) return false;
       stopAudio();
-      audio = new Audio(src);
+      audio = ahead[name] || new Audio(src);
+      audio.currentTime = 0;
       audioKind = kind;
       audio.play().catch(() => {});
       return true;
     };
-    window.partyClip = (q, stage) => !!(q && q.clip) && playFile(q.clip + "_" + [1, 3, 10][stage], "clip");
+    window.partyClip = (q, stage) => !!(q && q.clip) && playFile(q.clip + "_" + [1, 3, 5][stage], "clip");
     window.partyWin = (q) => {
       if (!(q && q.clip && clips[q.clip + "_c"])) return;
       setTimeout(() => p().phase === "correct" && playFile(q.clip + "_c", "win"), 1100);
     };
     let lastPhase = "";
     const watchAudio = (pub) => {
+      loadAhead(g.current);
       if (pub.phase !== lastPhase) {
         // 누군가 벨을 누르면 노래를 멈추고, 정답 화면을 떠나면 후렴도 멈춘다.
         if (audioKind === "clip" && pub.phase !== "bell") stopAudio();
@@ -573,10 +591,11 @@
       inp.webkitdirectory = true;
       inp.onchange = () => {
         for (const f of inp.files) {
-          const m = f.name.match(/^([a-z0-9]+)_(1|3|10|c)\.(mp3|m4a|ogg|wav)$/i);
+          const m = f.name.match(/^([a-z0-9]+)_(1|3|5|c)\.(mp3|m4a|ogg|wav)$/i);
           if (m) clips[m[1] + "_" + m[2]] = URL.createObjectURL(f);
         }
         clipCount();
+        aheadFor = ""; // 폴더를 새로 고르면 지금 문제의 조각도 다시 불러 둔다
         // 첫 노래가 늦게 나오지 않게, 조각 하나를 소리 없이 잠깐 돌려 둔다.
         const one = Object.values(clips)[0];
         if (one) {
