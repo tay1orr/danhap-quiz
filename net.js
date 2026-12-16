@@ -116,7 +116,8 @@
   const say = (m) => (typeof notice === "function" ? notice(m) : alert(m));
 
   /* ───────────────────── 가상 학생(예행용) ───────────────────── */
-  // 기기가 없을 때 예행하려고 쓴다. 예행 링크의 큰 화면(?bots=<방 이름>)에서만 켜진다. 학번 둘은 비워 둔다.
+  // 기기가 없을 때 예행하려고 쓴다. 예행 링크의 큰 화면(?bots=<방 이름>)에서만 켜진다. 들어올 수 있는 학번을 모두 채운다.
+  // 직접 해 보려면 띠에 나오는 학번과 닉네임으로 들어와 그 가상 학생의 자리를 이어받는다(그 뒤 가상 학생의 한 일은 서버가 받지 않음).
   // 실제 휴대폰과 같은 길(들어오기 · 한 일 쌓기)로 여러 명을 흉내 낸다. 큰 화면 창 안에서 돌아서
   // 따로 띄운 창처럼 가려지거나 오래 두어도 브라우저가 느리게 돌리지 않는다.
   const startBots = (secret, info, want, nudge) => {
@@ -128,7 +129,6 @@
     let pub = null;
     let scene = "";
     let paused = false;
-    let spare = [];
     window.__bots = { bots, done }; // 시험에서 읽는다
     const chip = document.createElement("div");
     chip.className = "netBots";
@@ -149,7 +149,7 @@
       // 띠가 flex 라서 글을 span 하나로 묶는다(안 묶으면 낱말 사이가 벌어진다).
       const html =
         `<span>가상 학생 <b>${joined}</b>명` +
-        (early && spare.length ? ` · 직접 들어올 학번 <b>${spare.join(" · ")}</b>` : "") +
+        (early && bots.at(-1)?.pid ? ` · 직접 해 보려면 학번 <b>${bots.at(-1).no}</b> 닉네임 <b>${bots.at(-1).nick}</b>` : "") +
         (paused ? " · <b>멈춤</b>" : "") +
         `</span><button type="button">${paused ? "다시 움직이기" : "잠깐 멈추기"}</button>`;
       if (html !== shown) chip.innerHTML = shown = html; // 같으면 그대로 둔다(누르는 중에 단추가 바뀌지 않게)
@@ -222,7 +222,7 @@
         }
       } else if (ph === "rps") {
         for (const b of list) later(within(700, 4500), () => still() && (note("고르기"), send(b, "vote", String(Math.floor(Math.random() * 3)))));
-      } else if (["corner", "era", "chicken", "pizza", "bonus"].includes(ph)) {
+      } else if (["corner", "era", "chicken", "pizza", "bonus", "dessert"].includes(ph)) {
         const leader = list.find((b) => teamOf(b) === v.turn && isLeader(b));
         if (!leader) return;
         later(rnd(2200, 4200), () => {
@@ -273,8 +273,7 @@
       const tokenOf = (no) => store("danhap-bot-" + room + "-" + no);
       // 이미 다른 기기가 잡은 학번은 건너뛴다(큰 화면을 새로 열면 가상 학생은 자기 학번으로 다시 들어온다).
       const open = info.allowed.filter((no) => !held.has(no) || tokenOf(no));
-      const count = Math.max(0, Math.min(want, open.length - 2));
-      spare = open.slice(count, count + 2);
+      const count = Math.min(want, open.length);
       const pool = DATA.names.filter((n) => !names.has(n));
       open.slice(0, count).forEach((no, i) => {
         let token = tokenOf(no);
@@ -418,7 +417,7 @@
           if (!s.held) continue;
           let team = null;
           if (p().phase !== "lobby" && p().scene !== 1) {
-            const sizes = [0, 1, 2, 3, 4].map((t) => group(t).length);
+            const sizes = teams.map((t) => group(t).length);
             if (sizes.some(Boolean)) team = sizes.indexOf(Math.min(...sizes));
           }
           p().people.push((u = { id, name: s.nick, team, online: true }));
