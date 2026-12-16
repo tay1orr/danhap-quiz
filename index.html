@@ -2020,7 +2020,7 @@ function studentMain(v,me,u){
   }
   if(v.scene===1)return me.sent?callout('제출했어요!','조는 곧 랜덤으로 뽑아요.<br>두근두근!','check')+btn('editFriends','바꾸기','secondary'):
     `<h2>조 뽑기 직전!</h2><p>같이 하고 싶은 친구가 있으면${v.named?' 큰 화면에서<br>번호를 찾아':'<br>번호로'} <b>딱 한 명</b>만 눌러요. 말하기 없기!</p>
-    <div class="numGrid">${range(Math.max(30,...(v.nums||[]))).map(i=>btn('pickFriend',i+1,draft.f1===String(i+1)?'picked':'',i+1,i+1===me.num||!v.nums?.includes(i+1))).join('')}</div>
+    <div class="numGrid">${(v.nums||[]).map(n=>btn('pickFriend',n,draft.f1===String(n)?'picked':'',n,n===me.num)).join('')}</div>
     ${btn('sendFriends',draft.f1?draft.f1+'번 친구로 제출하기':'번호를 골라 주세요','primary yellow','one',!draft.f1)}
     ${btn('sendFriends','누구든 좋아요!','secondary anyone','any')}`;
   if(v.scene===2&&v.phase!=='leaders')return `<h2>${tag(u.team)} 모여라!</h2><div class="members">${peopleOf(v,u.team).map(x=>`<div>${crowd(x.id)}${esc(x.name)}</div>`).join('')}</div><p>친구들과 자리를 옮겨 주세요.</p>`;
@@ -2448,5 +2448,5 @@ mount()
 .netLink.show{translate:-50% 0}.netLink.ok{background:#0f6b45;color:#fff}
 .netUnlock{position:fixed;top:18px;left:50%;translate:-50% 0;z-index:9999;border:0;border-radius:999px;padding:12px 22px;background:#ffdb36;color:#101c4f;font:800 18px sans-serif;box-shadow:0 4px 14px #0004;cursor:pointer}
 </style>
-<script src="vendor/supabase.js?v=12161754"></script><script src="vendor/qrcode.js?v=12161754"></script><script src="net.js?v=12161754"></script></body>
+<script src="vendor/supabase.js?v=12161817"></script><script src="vendor/qrcode.js?v=12161817"></script><script src="net.js?v=12161817"></script></body>
 </html>
