@@ -585,28 +585,36 @@
         : "음원 없음 · 음악 문제는 신호음으로 나가요";
     };
     clipCount();
+    const addClips = (entries) => {
+      for (const [name, file] of entries) {
+        const m = name.match(/^([a-z0-9]+)_(1|3|5|c)\.(mp3|m4a|ogg|wav)$/i);
+        if (m) clips[m[1] + "_" + m[2]] = URL.createObjectURL(file);
+      }
+      clipCount();
+      aheadFor = ""; // 음원이 새로 들어오면 지금 문제의 조각도 다시 불러 둔다
+      // 첫 노래가 늦게 나오지 않게, 조각 하나를 소리 없이 잠깐 돌려 둔다.
+      const one = Object.values(clips)[0];
+      if (one) {
+        const warm = new Audio(one);
+        warm.muted = true;
+        warm.play().then(() => setTimeout(() => warm.pause(), 300)).catch(() => {});
+      }
+    };
     tools.querySelector("button").onclick = () => {
       const inp = document.createElement("input");
       inp.type = "file";
       inp.multiple = true;
       inp.webkitdirectory = true;
-      inp.onchange = () => {
-        for (const f of inp.files) {
-          const m = f.name.match(/^([a-z0-9]+)_(1|3|5|c)\.(mp3|m4a|ogg|wav)$/i);
-          if (m) clips[m[1] + "_" + m[2]] = URL.createObjectURL(f);
-        }
-        clipCount();
-        aheadFor = ""; // 폴더를 새로 고르면 지금 문제의 조각도 다시 불러 둔다
-        // 첫 노래가 늦게 나오지 않게, 조각 하나를 소리 없이 잠깐 돌려 둔다.
-        const one = Object.values(clips)[0];
-        if (one) {
-          const warm = new Audio(one);
-          warm.muted = true;
-          warm.play().then(() => setTimeout(() => warm.pause(), 300)).catch(() => {});
-        }
-      };
+      inp.onchange = () => addClips([...inp.files].map((f) => [f.name, f]));
       inp.click();
     };
+    // 진행 링크 파일에서 연 창이면, 그 파일 안에 든 음원을 창끼리 건네받는다(폴더를 고르지 않아도 됨 · 인터넷에 올리지 않음 · 12-16).
+    if (window.opener) {
+      window.addEventListener("message", (e) => {
+        if (e.source === window.opener && e.data && e.data.danhapClips) addClips(Object.entries(e.data.danhapClips));
+      });
+      window.opener.postMessage("danhap-clips?", "*");
+    }
     let hideTools;
     const showTools = () => {
       tools.classList.add("show");
@@ -634,6 +642,8 @@
       window.PARTY_TOTAL = info.allowed.length;
       const bank = await rpc("party_host_bank", { p_secret: secret });
       DATA.bank = (bank && bank.bank) || {};
+      allMusic = null; // 음원이 먼저 와 있었으면 방금 받은 문제로 다시 고른다
+      clipCount();
       if (!Object.keys(DATA.bank).length) say("문제 은행이 비어 있어요. 선생님 PC에서 문제 은행을 올려 주세요.");
       const saved = await rpc("party_host_pull", { p_secret: secret });
       if (saved.ok && saved.pub && saved.pub.people && saved.host && saved.host.roster) {
