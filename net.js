@@ -116,8 +116,8 @@
   const say = (m) => (typeof notice === "function" ? notice(m) : alert(m));
 
   /* ───────────────────── 가상 학생(예행용) ───────────────────── */
-  // 기기가 없을 때 예행하려고 쓴다. 예행 링크의 큰 화면(?bots=<방 이름>)에서만 켜진다. 들어올 수 있는 학번을 모두 채운다.
-  // 직접 해 보려면 띠에 나오는 학번과 닉네임으로 들어와 그 가상 학생의 자리를 이어받는다(그 뒤 가상 학생의 한 일은 서버가 받지 않음).
+  // 기기가 없을 때 예행하려고 쓴다. 예행 링크의 큰 화면(?bots=<방 이름>)에서만 켜진다. 맨 끝 학번 하나(10731)는 비워 둔다 —
+  // 선생님이 그 자리로 들어오시면 그날과 똑같은 수(가상 학생 23명 + 선생님 = 24명)가 된다(12-16 말씀).
   // 실제 휴대폰과 같은 길(들어오기 · 한 일 쌓기)로 여러 명을 흉내 낸다. 큰 화면 창 안에서 돌아서
   // 따로 띄운 창처럼 가려지거나 오래 두어도 브라우저가 느리게 돌리지 않는다.
   const startBots = (secret, info, want, nudge) => {
@@ -129,6 +129,7 @@
     let pub = null;
     let scene = "";
     let paused = false;
+    const mine = info.allowed[info.allowed.length - 1]; // 선생님 자리
     window.__bots = { bots, done }; // 시험에서 읽는다
     const chip = document.createElement("div");
     chip.className = "netBots";
@@ -149,7 +150,7 @@
       // 띠가 flex 라서 글을 span 하나로 묶는다(안 묶으면 낱말 사이가 벌어진다).
       const html =
         `<span>가상 학생 <b>${joined}</b>명` +
-        (early && bots.at(-1)?.pid ? ` · 직접 해 보려면 학번 <b>${bots.at(-1).no}</b> 닉네임 <b>${bots.at(-1).nick}</b>` : "") +
+        (early && !pub?.people?.some((u) => u.id === g.roster[mine]) ? ` · 선생님이 들어올 학번 <b>${mine}</b>` : "") +
         (paused ? " · <b>멈춤</b>" : "") +
         `</span><button type="button">${paused ? "다시 움직이기" : "잠깐 멈추기"}</button>`;
       if (html !== shown) chip.innerHTML = shown = html; // 같으면 그대로 둔다(누르는 중에 단추가 바뀌지 않게)
@@ -272,7 +273,7 @@
       const names = new Set(players.map((x) => x.nick));
       const tokenOf = (no) => store("danhap-bot-" + room + "-" + no);
       // 이미 다른 기기가 잡은 학번은 건너뛴다(큰 화면을 새로 열면 가상 학생은 자기 학번으로 다시 들어온다).
-      const open = info.allowed.filter((no) => !held.has(no) || tokenOf(no));
+      const open = info.allowed.filter((no) => no !== mine && (!held.has(no) || tokenOf(no)));
       const count = Math.min(want, open.length);
       const pool = DATA.names.filter((n) => !names.has(n));
       open.slice(0, count).forEach((no, i) => {
